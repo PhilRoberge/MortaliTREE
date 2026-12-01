@@ -240,7 +240,8 @@
     var addr = a.getAttribute("data-user") + "@" + a.getAttribute("data-domain");
     a.href = "mailto:" + addr;
     a.title = addr;
-    a.textContent = addr;
+    a.textContent = "";
+    a.append(a.getAttribute("data-user"), document.createElement("wbr"), "@" + a.getAttribute("data-domain"));
   });
 
   /* ---------- Start ---------- */
