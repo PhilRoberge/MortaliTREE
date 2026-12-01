@@ -225,6 +225,24 @@
     } else show();
   }
 
+  /* ---------- Team: photos and emails ---------- */
+  var photos = CFG.teamPhotos || {};
+  document.querySelectorAll(".member").forEach(function (li) {
+    var src = photos[li.getAttribute("data-id")];
+    if (!src) return;
+    var img = new Image();
+    img.alt = "";
+    img.onload = function () { var av = li.querySelector(".avatar"); av.textContent = ""; av.appendChild(img); };
+    img.src = src;
+  });
+  // Addresses are assembled here rather than written in the page, to keep them away from scrapers.
+  document.querySelectorAll("a.mail").forEach(function (a) {
+    var addr = a.getAttribute("data-user") + "@" + a.getAttribute("data-domain");
+    a.href = "mailto:" + addr;
+    a.title = addr;
+    a.textContent = addr;
+  });
+
   /* ---------- Start ---------- */
   resetPanel();
   load("600m").then(function (d) { heroRun(d); exDraw(); })

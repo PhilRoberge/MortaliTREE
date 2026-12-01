@@ -11,6 +11,17 @@ window.MORTALITREE_CONFIG = {
     asOf: "October 2026"
   },
 
+  // Team headshots. Put a square photo in assets/img/team/ and add its path
+  // here, e.g. roberge: "assets/img/team/roberge.jpg". Until then the card
+  // shows the person's initials.
+  teamPhotos: {
+    roberge: "",
+    jackson: "",
+    maples: "",
+    robert: "",
+    hirota: ""
+  },
+
   // Origin of the Squarespace site that embeds this page (used for the
   // auto-height messages). "*" works everywhere; set it to your own domain,
   // e.g. "https://www.example.com", once the embed is live.
