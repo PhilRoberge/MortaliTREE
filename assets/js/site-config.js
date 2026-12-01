@@ -11,15 +11,14 @@ window.MORTALITREE_CONFIG = {
     asOf: "October 2026"
   },
 
-  // Team headshots. Put a square photo in assets/img/team/ and add its path
-  // here, e.g. roberge: "assets/img/team/roberge.jpg". Until then the card
-  // shows the person's initials.
+  // Team headshots: a path to a square photo in assets/img/team/, or a full
+  // image URL. Leave "" to show the person's initials.
   teamPhotos: {
-    roberge: "",
+    roberge: "https://images.squarespace-cdn.com/content/v1/5a43fd03f43b5575f2533c06/0f5f8e5c-6511-4229-9cbf-ba6c3f71273a/Screen+Shot+2022-11-05+at+11.48.44.png?format=500w",
     jackson: "",
-    maples: "",
-    robert: "",
-    hirota: ""
+    maples: "https://profiles.stanford.edu/proxy/api/cap/profiles/63507/resources/profilephoto/350x350.1683568991621.jpg",
+    robert: "assets/img/team/robert.jpg",
+    hirota: "assets/img/team/hirota.jpg"
   },
 
   // Origin of the Squarespace site that embeds this page (used for the
