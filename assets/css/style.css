@@ -195,9 +195,21 @@ p { margin: 0 0 1em; }
 .band.dark h2, .band.dark h3 { color: var(--forest-ink); }
 .band.dark sup a { color: var(--dead-bright); }
 .band.dark a:focus-visible, .band.dark :focus-visible { outline-color: var(--live-bright); }
-.tile-fig { margin: 32px 0 56px; display: grid; grid-template-columns: minmax(0, 560px) 1fr; gap: 28px; align-items: end; }
-.tile-fig img { border-radius: 2px; width: 100%; }
-.tile-fig figcaption { color: var(--forest-muted); font-size: 0.92rem; max-width: 18em; }
+.tile-fig { position: relative; margin: 32px 0 64px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 72px; align-items: center; }
+.tile-shot img { width: 100%; border-radius: 2px; display: block; }
+.tile-map svg { width: 100%; height: auto; display: block; overflow: hidden; }
+.tile-cap { color: var(--forest-muted); font-size: 0.9rem; margin: 12px 0 0; max-width: 30em; }
+.band.dark .tile-credit { font-size: 0.75rem; color: #7d8f80; margin: 4px 0 0; }
+.leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.leaders line { stroke: #fff; stroke-width: 1; opacity: 0.75; }
+#context-map .contour { fill: none; stroke: #fff; stroke-width: 0.05; opacity: 0.26; }
+#context-map .contour.index { stroke-width: 0.09; opacity: 0.45; }
+#context-map .road { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
+#context-map .road.track { stroke-width: 0.07; opacity: 0.38; stroke-dasharray: 0.3 0.25; }
+#context-map .road.minor { stroke-width: 0.13; opacity: 0.7; }
+#context-map .road.major { stroke-width: 0.2; opacity: 0.85; }
+#context-map .grid { fill: rgba(255, 255, 255, 0.04); stroke: #fff; stroke-width: 0.06; opacity: 0.75; }
+#context-map .tile-box { fill: rgba(19, 37, 27, 0.55); stroke: #fff; stroke-width: 0.3; }
 .steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
 .steps li { counter-increment: step; }
 .steps li > img, .steps .ba { width: 100%; aspect-ratio: 1; border-radius: 2px; margin-bottom: 16px; }
@@ -294,7 +306,9 @@ p { margin: 0 0 1em; }
   .band { padding: 56px 0; }
   .hero { padding-top: 36px; }
   .two-col { grid-template-columns: 1fr; gap: 0; }
-  .tile-fig { grid-template-columns: 1fr; }
+  .tile-fig { grid-template-columns: 1fr; gap: 56px; }
+  .tile-shot { display: flex; flex-direction: column-reverse; }
+  .tile-shot .tile-cap { margin: 0 0 12px; }
   .steps { grid-template-columns: 1fr; gap: 40px; }
   .steps li > img, .steps .ba { max-width: 360px; }
   .ladder { grid-template-columns: 1fr; gap: 36px; }

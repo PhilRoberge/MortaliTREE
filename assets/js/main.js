@@ -209,6 +209,51 @@
   var ba = document.getElementById("ba");
   makeSwipe(ba, ba.querySelector("input"), ba);
 
+  /* ---------- Context map: grid, roads and contours, with leader lines to the tile ---------- */
+  var TILE = { x: 18, y: 29, w: 2, h: 2 }; // the magnified 1.2 km tile, in 600 m cell units
+  var ctxMap = document.getElementById("context-map");
+  var leaders = document.getElementById("leaders");
+  var tileFig = document.getElementById("tile-fig");
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  function drawLeaders() {
+    var box = ctxMap && ctxMap.querySelector(".tile-box"), img = tileFig && tileFig.querySelector(".tile-shot img");
+    if (!box || !img) return;
+    var f = tileFig.getBoundingClientRect(), a = img.getBoundingClientRect(), b = box.getBoundingClientRect();
+    var stacked = b.top > a.bottom; // narrow screens: map sits below the photo
+    var pairs = stacked
+      ? [[a.left, a.bottom, b.left, b.top], [a.right, a.bottom, b.right, b.top]]
+      : [[a.right, a.top, b.left, b.top], [a.right, a.bottom, b.left, b.bottom]];
+    leaders.innerHTML = "";
+    pairs.forEach(function (p) {
+      leaders.appendChild(svgEl("line", { x1: p[0] - f.left, y1: p[1] - f.top, x2: p[2] - f.left, y2: p[3] - f.top }));
+    });
+  }
+
+  if (ctxMap) {
+    Promise.all([load("600m"), fetch("data/castle_context.json").then(function (r) { return r.json(); })]).then(function (res) {
+      var grid = res[0], ctx = res[1];
+      var gC = svgEl("g", {}), gR = svgEl("g", {});
+      ctx.contours.forEach(function (c) {
+        gC.appendChild(svgEl("path", { d: c.d, "class": "contour" + (c.z % 1000 === 0 ? " index" : "") }));
+      });
+      ["track", "minor", "major"].forEach(function (k) {
+        if (ctx.roads[k]) gR.appendChild(svgEl("path", { d: ctx.roads[k], "class": "road " + k }));
+      });
+      var d = "";
+      grid.cells.forEach(function (c) { d += "M" + c.col + " " + c.row + "h1v1h-1z"; });
+      ctxMap.appendChild(gC);
+      ctxMap.appendChild(gR);
+      ctxMap.appendChild(svgEl("path", { d: d, "class": "grid" }));
+      ctxMap.appendChild(svgEl("rect", { x: TILE.x, y: TILE.y, width: TILE.w, height: TILE.h, "class": "tile-box" }));
+      drawLeaders();
+      var img = tileFig.querySelector(".tile-shot img");
+      if (img && !img.complete) img.addEventListener("load", drawLeaders);
+      if ("ResizeObserver" in window) new ResizeObserver(drawLeaders).observe(tileFig);
+    });
+  }
+
   /* ---------- California progress ---------- */
   var ca = CFG.california2020;
   var prog = document.getElementById("ca-progress");
