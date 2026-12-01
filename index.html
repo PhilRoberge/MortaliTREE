@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MortaliTREE: counting every tree killed by wildfires</title>
+<meta name="description" content="MortaliTREE uses computer vision on aerial imagery taken before and after a fire to find every tree and record each one that died. First result: the 2020 Castle Fire, 912,116 trees counted, 649,455 killed.">
+<meta property="og:title" content="MortaliTREE: counting every tree killed by wildfires">
+<meta property="og:description" content="912,116 trees counted in the 2020 Castle Fire. 649,455 of them killed. Next: every fire of California's 2020 season, then every fire, everywhere.">
+<meta property="og:image" content="assets/img/castle-mortality-600m.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="wordmark" href="#top" aria-label="MortaliTREE, back to top">Mortali<span>TREE</span></a>
+    <nav aria-label="Sections">
+      <a href="#problem">The problem</a>
+      <a href="#castle">Castle Fire</a>
+      <a href="#how">How it works</a>
+      <a href="#scale">Scaling up</a>
+      <a href="#team">Team</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO: the Castle Fire map counts itself in -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1><span class="wm">Mortali<span>TREE</span><span class="sr-only">:</span></span> counting every tree killed by wildfires</h1>
+        <p class="standfirst">Satellites can show where forests have burned, but the number of trees killed by fires remains a mystery. MortaliTREE uses machine learning and computer vision to find every tree in aerial images taken before and after a fire, and records each one that died.</p>
+        <div class="tally" aria-live="polite">
+          <div class="tally-row">
+            <span class="tally-num" id="count-pre" data-final="912116">912,116</span>
+            <span class="tally-label">trees counted in the 2020 Castle Fire, every one</span>
+          </div>
+          <div class="tally-row dead">
+            <span class="tally-num" id="count-dead" data-final="649455">649,455</span>
+            <span class="tally-label">of them killed by it: <b id="count-pct">71%</b></span>
+          </div>
+        </div>
+        <button class="replay" id="replay" type="button">Count again</button>
+      </div>
+      <figure class="hero-map">
+        <canvas id="hero-canvas" role="img" aria-label="Map of the 2020 Castle Fire divided into 600 metre cells, each coloured by the share of its trees that the fire killed, from pale yellow (few) to deep crimson (nearly all)."></canvas>
+        <figcaption>Castle Fire, California, August 2020. Each square is 600 m across, coloured by the share of its trees killed.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="band" id="problem">
+    <div class="wrap">
+      <h2>After every fire, a basic question goes unanswered: how many trees died?</h2>
+      <div class="stats">
+        <p><strong>2.18 billion</strong> people breathe smoke from fires every year.<sup><a href="#s2">2</a></sup></p>
+        <p><strong>40%</strong> more people live in wildfires’ path than two decades ago.<sup><a href="#s8">8</a></sup></p>
+        <p><strong>8.6 billion tonnes</strong> of CO<sub>2</sub> released by fires in the 2023–24 fire season.<sup><a href="#s9">9</a></sup></p>
+        <p><strong>60%</strong> rise in forest fire emissions since 2001.<sup><a href="#s9">9</a></sup></p>
+      </div>
+      <div class="prose two-col">
+        <p>Today’s standard tool, the federal Monitoring Trends in Burn Severity program (MTBS), estimates how much each 30 m satellite pixel changed in reflectance, not whether the trees in it survived.<sup><a href="#s7">7</a></sup> Field crews can count dead trees, but only in small plots.</p>
+        <p>Without a tree-level count, land managers plan salvage, replanting and hazard-tree removal from coarse maps; carbon registries and insurers cannot verify how much stored carbon a fire destroyed; and scientists cannot track whether burned forests are recovering. As fires grow larger and more frequent, this gap grows with them.</p>
+      </div>
+
+      <table class="compare">
+        <caption>Three ways to measure what a fire did to a forest</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">What it measures</th><th scope="col">How much land</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Field plots</th><td>Dead trees, counted by hand</td><td>A tiny sample of burned land</td></tr>
+          <tr><th scope="row">MTBS satellite maps</th><td>Change in reflectance per 30 m pixel</td><td>Every large US fire</td></tr>
+          <tr class="us"><th scope="row">MortaliTREE</th><td>Each tree, alive or dead</td><td>The whole fire, every detectable tree</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CASTLE FIRE EXPLORER -->
+  <section class="band" id="castle">
+    <div class="wrap">
+      <h2>The Castle Fire, tree by tree</h2>
+      <p class="lede">August 2020: 174,347 acres, all 649 image tiles counted in aerial imagery flown weeks before the fire and two years after.<sup><a href="#s5">5</a>,<a href="#s6">6</a></sup> Drag the divider to compare MortaliTREE’s count of dead trees with the MTBS burn-severity map. Point at any square to see its trees.</p>
+
+      <div class="explorer">
+        <div class="explorer-main">
+          <div class="res-toggle" role="group" aria-label="Cell size">
+            <button type="button" class="on" data-res="600m" aria-pressed="true">600 m squares</button>
+            <button type="button" data-res="300m" aria-pressed="false">300 m squares</button>
+          </div>
+          <div class="swipe" id="swipe">
+            <img src="assets/img/castle-mtbs.webp" alt="MTBS burn severity map of the Castle Fire, classed unburned to low, low, moderate and high." class="swipe-under" width="481" height="421">
+            <canvas id="explore-canvas" class="swipe-over" aria-hidden="true"></canvas>
+            <span class="swipe-tag left">MortaliTREE: trees killed</span>
+            <span class="swipe-tag right">MTBS: burn severity</span>
+            <div class="swipe-line" id="swipe-line" aria-hidden="true"><span></span></div>
+            <input type="range" id="swipe-range" min="0" max="100" value="62" aria-label="Divider between the MortaliTREE map and the MTBS map">
+            <div class="tip" id="tip" hidden></div>
+          </div>
+          <div class="legends">
+            <div class="legend">
+              <span class="legend-title">Trees killed per square</span>
+              <span class="ramp" aria-hidden="true"></span>
+              <span class="ramp-ticks"><span>0%</span><span>50%</span><span>100%</span></span>
+            </div>
+            <ul class="legend mtbs" aria-label="MTBS burn severity classes">
+              <li><i style="background:#006400"></i>Unburned–low</li>
+              <li><i style="background:#7fffd4"></i>Low</li>
+              <li><i style="background:#ffff00"></i>Moderate</li>
+              <li><i style="background:#ff0000"></i>High</li>
+              <li><i style="background:#7fff00"></i>Increased greenness</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="cell-panel" aria-live="polite">
+          <p class="cell-where" id="cell-where">Whole fire</p>
+          <p class="cell-big"><span id="cell-dead">649,455</span> of <span id="cell-pre">912,116</span> trees killed</p>
+          <div class="waffle" id="waffle" role="img" aria-label="71 of every 100 trees killed"></div>
+          <p class="waffle-key"><i class="k-dead"></i>killed <i class="k-live"></i>survived <span class="muted">(each dot is 1% of trees)</span></p>
+          <p class="cell-note">Whereas MTBS can only approximate severity from reflectance, MortaliTREE counts actual tree death.</p>
+        </aside>
+      </div>
+
+      <figure class="bars-fig">
+        <figcaption>
+          <h3>The count tracks an independent benchmark</h3>
+          <p>Share of trees MortaliTREE found killed, by MTBS burn-severity class.</p>
+        </figcaption>
+        <div class="bars" role="list">
+          <div class="bar-row" role="listitem" data-tip="Low severity (MTBS): 60% of trees killed"><span class="bar-label">Low</span><span class="bar-track"><span class="bar" style="--v:60"></span></span><span class="bar-val">60%</span></div>
+          <div class="bar-row" role="listitem" data-tip="Moderate severity (MTBS): 82% of trees killed"><span class="bar-label">Moderate</span><span class="bar-track"><span class="bar" style="--v:82"></span></span><span class="bar-val">82%</span></div>
+          <div class="bar-row" role="listitem" data-tip="High severity (MTBS): 93% of trees killed"><span class="bar-label">High</span><span class="bar-track"><span class="bar" style="--v:93"></span></span><span class="bar-val">93%</span></div>
+        </div>
+        <p class="fine">It also finds clear tree death in places satellite severity maps rate low, which is exactly the information MTBS cannot give.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="band dark" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="lede">Inside one 1.2 km tile at the burn edge, tree by tree. Every dot below is a tree the model found: green survived, red died.</p>
+
+      <figure class="tile-fig">
+        <img src="assets/img/tile-magnified.webp" alt="Aerial image of one 1.2 kilometre tile after the fire, with thousands of detected trees marked as red (dead) or green (survived) dots." width="560" height="560">
+        <figcaption>One 1.2 km tile from the Castle Fire, magnified. Burned slopes on the left, surviving forest on the right.</figcaption>
+      </figure>
+
+      <ol class="steps">
+        <li>
+          <img src="assets/img/step1-crowns-2020.webp" alt="Aerial image of dense forest in 2020 with each tree crown outlined by a yellow circle." width="320" height="320">
+          <h3>Find every tree</h3>
+          <p>A deep-learning computer vision model outlines each crown in images flown two weeks before the fire.<sup><a href="#s5">5</a></sup></p>
+        </li>
+        <li>
+          <div class="ba" id="ba">
+            <img src="assets/img/step1-crowns-2020.webp" alt="" width="320" height="320">
+            <img src="assets/img/step2-matched-2022.webp" alt="The same patch in 2022: trees marked green survived, red died." class="ba-after" width="320" height="320">
+            <span class="ba-tag l">2020</span><span class="ba-tag r">2022</span>
+            <div class="ba-line" aria-hidden="true"></div>
+            <input type="range" min="0" max="100" value="50" aria-label="Compare the patch before the fire (2020) and after (2022)">
+          </div>
+          <h3>Find it again</h3>
+          <p>Each tree is looked for in 2022 imagery. <span class="g">Green: survived.</span> <span class="r">Red: dead.</span><sup><a href="#s6">6</a></sup> Drag to compare.</p>
+        </li>
+        <li>
+          <img src="assets/img/step3-count.webp" alt="The same patch overlaid with a grid of small squares coloured by share of trees killed, mostly dark red." width="320" height="320">
+          <h3>Count the dead</h3>
+          <p>Deaths add up across the fire. In this 330 m patch, 218 of 279 trees died.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SCALE -->
+  <section class="band" id="scale">
+    <div class="wrap">
+      <h2>From one fire to every fire</h2>
+      <p class="lede">The method needs only imagery and computing, so it scales by repetition: free USDA aerial imagery across the United States, then high-resolution commercial satellite imagery worldwide.</p>
+
+      <ol class="ladder">
+        <li class="done">
+          <div class="ladder-img"><img src="assets/img/castle-mortality-600m.webp" alt="MortaliTREE mortality map of the Castle Fire." width="2184" height="1932"></div>
+          <p class="stage">Done</p>
+          <h3>The Castle Fire</h3>
+          <p>Every tree counted: 912,116 before the fire, 649,455 killed.</p>
+        </li>
+        <li class="now">
+          <div class="ladder-img"><img src="assets/img/california-2020.webp" alt="Map of California with the perimeters of the 2020 fires and the Castle Fire circled." width="345" height="403"></div>
+          <p class="stage">Year 1</p>
+          <h3>California, 2020</h3>
+          <p>All 489 fires of the record season, 4.3 million acres.<sup><a href="#s1">1</a>,<a href="#s3">3</a></sup></p>
+          <div class="progress" id="ca-progress">
+            <div class="progress-track"><span class="progress-fill"></span></div>
+            <p class="progress-text"></p>
+          </div>
+        </li>
+        <li class="later">
+          <div class="ladder-img"><img src="assets/img/world-tree-cover-loss.webp" alt="World map of hectares of tree cover lost to fire by country, from one thousand to over ten million." width="522" height="327"></div>
+          <p class="stage">Long term</p>
+          <h3>The world</h3>
+          <p>151 million hectares of tree cover lost to fire since 2001, never counted as trees.<sup><a href="#s4">4</a></sup></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- WHO IT'S FOR -->
+  <section class="band" id="uses">
+    <div class="wrap">
+      <h2>Who needs a count of dead trees</h2>
+      <dl class="uses">
+        <div><dt>Carbon markets</dt><dd>A verification service that tells registries, buyers and insurers how many credited trees a fire killed.</dd></div>
+        <div><dt>Fire and land agencies</dt><dd>An open post-fire product for CAL FIRE, the US Forest Service and burned-area response teams, alongside MTBS.</dd></div>
+        <div><dt>Utilities and forest owners</dt><dd>Maps of dead trees near power lines, roads and timber, to guide removal crews.</dd></div>
+        <div><dt>Science</dt><dd>An open, AI-built yearly dataset of trees killed by fire, for fire and carbon models.</dd></div>
+      </dl>
+      <p class="pathway">We are building toward a Stanford spinout within three years: a planetary intelligence company providing tree-level fire-loss data to agencies, insurers and carbon markets.</p>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="band" id="team">
+    <div class="wrap">
+      <h2>Team</h2>
+      <ul class="team">
+        <li><h3>Philippe Roberge</h3><p>Project lead. PhD student, Department of Earth System Science; TomKat Center Translational Research Fellow.</p></li>
+        <li><h3>Rob Jackson</h3><p>Principal investigator. Professor, Department of Earth System Science; chair of the Global Carbon Project.</p></li>
+        <li><h3>Stace Maples</h3><p>Geospatial lead. Assistant Director, Stanford Geospatial Center, Stanford Libraries.</p></li>
+        <li><h3>Evan Robert</h3><p>Technical lead. Master’s student, Department of Computer Science.</p></li>
+        <li><h3>So Hirota</h3><p>Technical co-lead. Master’s student, Department of Computer Science.</p></li>
+      </ul>
+      <p class="fine">All at Stanford University, Stanford, California.</p>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="band sources" id="sources">
+    <div class="wrap">
+      <h2>Sources</h2>
+      <ol>
+        <li id="s1">CAL FIRE (2021). 2020 Incident Archive.</li>
+        <li id="s2">Xu, R. et al. (2023). <i>Nature</i> 621, 521–529.</li>
+        <li id="s3">CAL FIRE FRAP and MTBS fire perimeters, 2020.</li>
+        <li id="s4">Global Forest Watch (2025), via Our World in Data.</li>
+        <li id="s5">Weinstein, B. G. et al. (2020). <i>Methods in Ecology and Evolution</i> 11, 1743.</li>
+        <li id="s6">USDA National Agriculture Imagery Program (NAIP), California, 2020 and 2022.</li>
+        <li id="s7">Eidenshink, J. et al. (2007). <i>Fire Ecology</i> 3, 3–21.</li>
+        <li id="s8">Seydi, S. T. et al. (2025). <i>Science</i>, doi:10.1126/science.adu6408.</li>
+        <li id="s9">Jones, M. W. et al. (2024). <i>Earth System Science Data</i> 16, 3601; <i>Science</i> 386, 290.</li>
+      </ol>
+      <p class="fine">Castle Fire cell counts are available as <a href="data/castle_600m_cells.csv">600 m</a> and <a href="data/castle_300m_cells.csv">300 m</a> CSV files.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p><span class="wordmark small">Mortali<span>TREE</span></span> is a research project in the Department of Earth System Science, Stanford University.</p>
+  </div>
+</footer>
+
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!--
+  MortaliTREE embed for Squarespace.
+  Paste everything below into a Code block (set the block to HTML, "Display Source" off)
+  inside a full-width section on your MortaliTREE page.
+
+  The script resizes the frame to the page's height and makes the in-page links
+  (sources, sections) scroll your Squarespace page. Squarespace only runs scripts
+  in Code blocks on plans that allow JavaScript; without the script, the frame keeps
+  the fixed height set below and scrolls on its own.
+-->
+<iframe
+  id="mortalitree-frame"
+  src="https://philroberge.github.io/MortaliTREE/"
+  title="MortaliTREE: counting every tree killed by wildfires"
+  style="display:block;width:100%;height:5400px;border:0;"
+  loading="eager"></iframe>
+<script>
+  (function () {
+    var ORIGIN = "https://philroberge.github.io"; // change if you move the site to mortalitree.com
+    var frame = document.getElementById("mortalitree-frame");
+    window.addEventListener("message", function (e) {
+      if (e.origin !== ORIGIN || !e.data || !frame) return;
+      if (e.data.type === "mortalitree:height") frame.style.height = e.data.height + "px";
+      if (e.data.type === "mortalitree:scroll") {
+        var top = frame.getBoundingClientRect().top + window.pageYOffset + e.data.top - 90;
+        window.scrollTo({ top: top, behavior: "smooth" });
+      }
+    });
+  })();
+</script>
