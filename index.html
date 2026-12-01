@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/style.css?v=8">
+<link rel="stylesheet" href="assets/css/style.css?v=10">
 </head>
 <body>
 
@@ -129,9 +129,24 @@
           <div class="waffle" id="waffle" role="img" aria-label="71 of every 100 trees killed"></div>
           <p class="waffle-key"><i class="k-dead"></i>killed <i class="k-live"></i>survived <span class="muted">(each dot is 1% of trees)</span></p>
           <p class="cell-note">Whereas MTBS can only approximate severity from reflectance, MortaliTREE counts actual tree death.</p>
+          <div class="numbers">
+            <h3>The fire by the numbers</h3>
+            <dl class="stat-list">
+              <div><dt>11</dt><dd>trees per hectare before the fire</dd></div>
+              <div><dt>7.9</dt><dd>trees killed per hectare</dd></div>
+              <div><dt>73%</dt><dd>killed in the median square</dd></div>
+              <div><dt>1 in 6</dt><dd>squares lost 90% or more</dd></div>
+              <div class="pick" data-cell="-3320,2839" tabindex="0"><dt>969</dt><dd>killed in the deadliest square, 95% of its trees <span class="show">Show on map</span></dd></div>
+              <div class="pick" data-cell="-3320,2837" tabindex="0"><dt>1,064</dt><dd>trees in the densest square; 72% died <span class="show">Show on map</span></dd></div>
+              <div><dt>10</dt><dd>squares lost every tree (178 at 300 m)</dd></div>
+              <div><dt>3%</dt><dd>of squares lost under a quarter</dd></div>
+            </dl>
+            <p class="fine">For 600 m squares; percentages count the 2,160 squares with at least 20 trees.</p>
+          </div>
         </aside>
       </div>
 
+      <div class="bench">
       <figure class="bars-fig">
         <figcaption>
           <h3>The count tracks an independent benchmark</h3>
@@ -144,6 +159,15 @@
         </div>
         <p class="fine">It also finds clear tree death in places satellite severity maps rate low, which is exactly the information MTBS cannot give.</p>
       </figure>
+      <figure class="hist-fig">
+        <figcaption>
+          <h3>Most squares lost most of their trees</h3>
+          <p>Number of 600 m squares by the share of their trees the fire killed.</p>
+        </figcaption>
+        <div class="hist" role="list"><div class="hcol" role="listitem" tabindex="0" data-tip="2 squares lost 0–10% of their trees"><span class="hval">2</span><span class="hbar" style="height:0.5%;background:#fff8ba"></span></div><div class="hcol" role="listitem" tabindex="0" data-tip="29 squares lost 10–20% of their trees"><span class="hval">29</span><span class="hbar" style="height:6.8%;background:#ffe998"></span></div><div class="hcol" role="listitem" tabindex="0" data-tip="80 squares lost 20–30% of their trees"><span class="hval">80</span><span class="hbar" style="height:18.9%;background:#fed976"></span></div><div class="hcol" role="listitem" tabindex="0" data-tip="142 squares lost 30–40% of their trees"><span class="hval">142</span><span class="hbar" style="height:33.5%;background:#feba54"></span></div><div class="hcol" role="listitem" tabindex="0" data-tip="171 squares lost 40–50% of their trees"><span class="hval">171</span><span class="hbar" style="height:40.3%;background:#fd9c42"></span></div><div class="hcol" role="listitem" tabindex="0" data-tip="238 squares lost 50–60% of their trees"><span class="hval">238</span><span class="hbar" style="height:56.1%;background:#fd7435"></span></div><div class="hcol" role="listitem" tabindex="0" data-tip="318 squares lost 60–70% of their trees"><span class="hval">318</span><span class="hbar" style="height:75.0%;background:#f74427"></span></div><div class="hcol" role="listitem" tabindex="0" data-tip="375 squares lost 70–80% of their trees"><span class="hval">375</span><span class="hbar" style="height:88.4%;background:#e31a1c"></span></div><div class="hcol" role="listitem" tabindex="0" data-tip="424 squares lost 80–90% of their trees"><span class="hval">424</span><span class="hbar" style="height:100.0%;background:#c50524"></span></div><div class="hcol" role="listitem" tabindex="0" data-tip="381 squares lost 90–100% of their trees"><span class="hval">381</span><span class="hbar" style="height:89.9%;background:#980026"></span></div></div>
+        <div class="hist-axis"><span>0%</span><span>50%</span><span>100% killed</span></div>
+      </figure>
+      </div>
     </div>
   </section>
 
@@ -310,7 +334,7 @@
   </div>
 </footer>
 
-<script src="assets/js/site-config.js?v=8"></script>
-<script src="assets/js/main.js?v=8"></script>
+<script src="assets/js/site-config.js?v=10"></script>
+<script src="assets/js/main.js?v=10"></script>
 </body>
 </html>

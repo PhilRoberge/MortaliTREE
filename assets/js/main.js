@@ -177,6 +177,26 @@
     tip.style.transform = flip ? "translate(calc(-100% - 12px), -50%)" : "translate(12px, -50%)";
   }
   function onLeave() { hover = null; tip.hidden = true; resetPanel(); exDraw(); }
+
+  // "Show on map" picks in the by-the-numbers list highlight one 600 m square
+  function showCell(key, el) {
+    var go = function () {
+      if (exRes !== "600m") document.querySelector('.res-toggle button[data-res="600m"]').click();
+      load("600m").then(function (d) {
+        var c = d.index[key]; if (!c) return;
+        hover = c; exDraw();
+        setPanel("One 600 m square", c.pre, c.dead);
+        document.querySelectorAll(".stat-list .pick").forEach(function (p) { p.classList.toggle("on", p === el); });
+      });
+    };
+    go();
+  }
+  document.querySelectorAll(".stat-list .pick").forEach(function (el) {
+    var key = el.getAttribute("data-cell");
+    el.addEventListener("click", function () { showCell(key, el); if (swipe.getBoundingClientRect().top < 0) swipe.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); });
+    el.addEventListener("mouseenter", function () { showCell(key, el); });
+    el.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); showCell(key, el); } });
+  });
   exCanvas.addEventListener("pointermove", onMove);
   exCanvas.addEventListener("pointerdown", onMove);
   exCanvas.addEventListener("pointerleave", onLeave);
