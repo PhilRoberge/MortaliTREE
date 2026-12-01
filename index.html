@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/style.css?v=11">
+<link rel="stylesheet" href="assets/css/style.css?v=12">
 </head>
 <body>
 
@@ -192,14 +192,14 @@
 
       <ol class="steps">
         <li>
-          <img src="assets/img/step1-crowns-2020.webp" alt="Aerial image of dense forest in 2020 with each tree crown outlined by a yellow circle." width="320" height="320">
+          <img src="assets/img/step1-dots-2020.webp" alt="Aerial image of dense forest in 2020 with a green dot on each tree the model found." width="640" height="640">
           <h3>Find every tree</h3>
-          <p>A deep-learning computer vision model outlines each crown in images flown two weeks before the fire.<sup><a href="#s5">5</a></sup></p>
+          <p>A deep-learning computer vision model finds each tree crown in images flown two weeks before the fire.<sup><a href="#s5">5</a></sup></p>
         </li>
         <li>
           <div class="ba" id="ba">
-            <img src="assets/img/step1-crowns-2020.webp" alt="" width="320" height="320">
-            <img src="assets/img/step2-matched-2022.webp" alt="The same patch in 2022: trees marked green survived, red died." class="ba-after" width="320" height="320">
+            <img src="assets/img/step1-dots-2020.webp" alt="" width="640" height="640">
+            <img src="assets/img/step2-dots-2022.webp" alt="The same patch in 2022: trees marked green survived, red died, with burned ground in the lower half." class="ba-after" width="640" height="640">
             <span class="ba-tag l">2020</span><span class="ba-tag r">2022</span>
             <div class="ba-line" aria-hidden="true"></div>
             <input type="range" min="0" max="100" value="50" aria-label="Compare the patch before the fire (2020) and after (2022)">
@@ -208,9 +208,9 @@
           <p>Each tree is looked for in 2022 imagery. <span class="g">Green: survived.</span> <span class="r">Red: dead.</span><sup><a href="#s6">6</a></sup> Drag to compare.</p>
         </li>
         <li>
-          <img src="assets/img/step3-count.webp" alt="The same patch overlaid with a grid of small squares coloured by share of trees killed, mostly dark red." width="320" height="320">
+          <img src="assets/img/step3-grid.webp" alt="The same patch overlaid with a grid of small squares coloured by share of trees killed: pale in the surviving forest at the top, dark red across the burn below." width="640" height="640">
           <h3>Count the dead</h3>
-          <p>Deaths add up across the fire. In this 330 m patch, 218 of 279 trees died.</p>
+          <p>Deaths add up square by square. In this 540&nbsp;m patch, about 310 of 780 trees died.</p>
         </li>
       </ol>
     </div>
@@ -334,7 +334,7 @@
   </div>
 </footer>
 
-<script src="assets/js/site-config.js?v=11"></script>
-<script src="assets/js/main.js?v=11"></script>
+<script src="assets/js/site-config.js?v=12"></script>
+<script src="assets/js/main.js?v=12"></script>
 </body>
 </html>
