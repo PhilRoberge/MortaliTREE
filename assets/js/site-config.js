@@ -15,7 +15,7 @@ window.MORTALITREE_CONFIG = {
   // image URL. Leave "" to show the person's initials.
   teamPhotos: {
     roberge: "https://images.squarespace-cdn.com/content/v1/5a43fd03f43b5575f2533c06/0f5f8e5c-6511-4229-9cbf-ba6c3f71273a/Screen+Shot+2022-11-05+at+11.48.44.png?format=500w",
-    jackson: "",
+    jackson: "assets/img/team/jackson.jpg",
     maples: "https://profiles.stanford.edu/proxy/api/cap/profiles/63507/resources/profilephoto/350x350.1683568991621.jpg",
     robert: "assets/img/team/robert.jpg",
     hirota: "assets/img/team/hirota.jpg"
