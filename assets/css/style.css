@@ -374,3 +374,38 @@ p { margin: 0 0 1em; }
   html { scroll-behavior: auto; }
   .progress-fill, .waffle i { transition: none; }
 }
+
+/* ---------- Scroll reveals (classes added by main.js; nothing is hidden without it) ---------- */
+.rv-on .rv { opacity: 0; transform: translateY(28px); }
+.rv-on .rv.in {
+  opacity: 1; transform: none;
+  transition: opacity 0.9s cubic-bezier(0.2, 0.65, 0.25, 1) var(--d, 0ms), transform 1s cubic-bezier(0.2, 0.65, 0.25, 1) var(--d, 0ms);
+}
+
+/* Benchmark bars grow and the histogram rises once its figure is in */
+.rv-on .bars-fig .bar { transform: scaleX(0); }
+.rv-on .bars-fig.in .bar { transform: none; transition: transform 1.1s cubic-bezier(0.2, 0.65, 0.25, 1) calc(var(--d, 0ms) + 250ms); }
+.rv-on .bars-fig.in .bar-row:nth-child(2) .bar { transition-delay: calc(var(--d, 0ms) + 400ms); }
+.rv-on .bars-fig.in .bar-row:nth-child(3) .bar { transition-delay: calc(var(--d, 0ms) + 550ms); }
+.rv-on .hist-fig .hbar { transform: scaleY(0); transform-origin: bottom; }
+.rv-on .hist-fig .hval { opacity: 0; }
+.rv-on .hist-fig.in .hbar { transform: none; transition: transform 0.8s cubic-bezier(0.2, 0.65, 0.25, 1) calc(var(--d, 0ms) + 200ms + var(--hd, 0ms)); }
+.rv-on .hist-fig.in .hval { opacity: 1; transition: opacity 0.4s ease calc(var(--d, 0ms) + 650ms + var(--hd, 0ms)); }
+
+/* The white-line map draws itself: grid, contours and roads trace in, then the tile box and leader lines appear */
+.rv-on #tile-fig #context-map path:not(.track) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.rv-on #tile-fig.in #context-map path:not(.track) { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s cubic-bezier(0.55, 0, 0.25, 1) 0.35s; }
+.rv-on #tile-fig.in #context-map path.grid { transition-duration: 2.8s; transition-delay: 0.5s; }
+.rv-on #tile-fig #context-map .track, .rv-on #tile-fig .tile-box, .rv-on #tile-fig .leaders { opacity: 0; }
+.rv-on #tile-fig.in #context-map .track { opacity: 0.38; transition: opacity 1s ease 1.2s; }
+.rv-on #tile-fig.in .tile-box, .rv-on #tile-fig.in .leaders { opacity: 1; transition: opacity 0.6s ease 2.6s; }
+
+/* Castle panel: the 100 dots arrive one by one with the map, then the key, note and numbers fade in */
+.waffle.building i { opacity: 0; transform: scale(0.2); }
+.waffle.building i.on { opacity: 1; transform: none; transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.cell-panel .fade { transition: opacity 0.7s ease var(--d, 0ms), transform 0.8s cubic-bezier(0.2, 0.65, 0.25, 1) var(--d, 0ms); }
+.cell-panel.hold .fade { opacity: 0; transform: translateY(12px); transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-on .rv, .rv-on .bars-fig .bar, .rv-on .hist-fig .hbar, .rv-on .hist-fig .hval { opacity: 1; transform: none; }
+}

@@ -87,7 +87,11 @@
   var exCanvas = document.getElementById("explore-canvas");
   var swipe = document.getElementById("swipe");
   var tip = document.getElementById("tip");
-  var exRes = "600m", hover = null, exGeom = null, intro = null;
+  var exRes = "600m", hover = null, exGeom = null, intro = null, skipPlay = false;
+  function skipNextPlay() {
+    // called when a "Show on map" link sends the reader to a blank, off-screen map
+    if (intro && !intro.demo && swipe.classList.contains("counting") && !intro.raf) { skipPlay = true; finishIntro(); }
+  }
   var panel = {
     where: document.getElementById("cell-where"), dead: document.getElementById("cell-dead"),
     pre: document.getElementById("cell-pre"), waffle: document.getElementById("waffle")
@@ -127,6 +131,7 @@
   }
 
   function onMove(ev) {
+    if (intro && !intro.demo) return; // the panel is busy building itself
     var c = cellAt(ev.clientX, ev.clientY);
     if (c !== hover) { hover = c; exDraw(); }
     if (!c) { tip.hidden = true; resetPanel(); return; }
@@ -140,7 +145,7 @@
     tip.style.left = x + "px"; tip.style.top = y + "px";
     tip.style.transform = flip ? "translate(calc(-100% - 12px), -50%)" : "translate(12px, -50%)";
   }
-  function onLeave() { hover = null; tip.hidden = true; resetPanel(); exDraw(); }
+  function onLeave() { if (intro && !intro.demo) return; hover = null; tip.hidden = true; resetPanel(); exDraw(); }
 
   // "Show on map" picks in the by-the-numbers list highlight one 600 m square
   function showCell(key, el) {
@@ -157,7 +162,7 @@
   }
   document.querySelectorAll(".stat-list .pick").forEach(function (el) {
     var key = el.getAttribute("data-cell");
-    el.addEventListener("click", function () { showCell(key, el); if (swipe.getBoundingClientRect().top < 0) swipe.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); });
+    el.addEventListener("click", function () { skipNextPlay(); showCell(key, el); if (swipe.getBoundingClientRect().top < 0) swipe.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); });
     el.addEventListener("mouseenter", function () { showCell(key, el); });
     el.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); showCell(key, el); } });
   });
@@ -221,16 +226,16 @@
       var grid = res[0], ctx = res[1];
       var gC = svgEl("g", {}), gR = svgEl("g", {});
       ctx.contours.forEach(function (c) {
-        gC.appendChild(svgEl("path", { d: c.d, "class": "contour" + (c.z % 1000 === 0 ? " index" : "") }));
+        gC.appendChild(svgEl("path", { d: c.d, pathLength: 1, "class": "contour" + (c.z % 1000 === 0 ? " index" : "") }));
       });
       ["track", "minor", "major"].forEach(function (k) {
-        if (ctx.roads[k]) gR.appendChild(svgEl("path", { d: ctx.roads[k], "class": "road " + k }));
+        if (ctx.roads[k]) gR.appendChild(svgEl("path", { d: ctx.roads[k], pathLength: 1, "class": "road " + k }));
       });
       var d = "";
       grid.cells.forEach(function (c) { d += "M" + c.col + " " + c.row + "h1v1h-1z"; });
       ctxMap.appendChild(gC);
       ctxMap.appendChild(gR);
-      ctxMap.appendChild(svgEl("path", { d: d, "class": "grid" }));
+      ctxMap.appendChild(svgEl("path", { d: d, pathLength: 1, "class": "grid" }));
       ctxMap.appendChild(svgEl("rect", { x: TILE.x, y: TILE.y, width: TILE.w, height: TILE.h, "class": "tile-box" }));
       drawLeaders();
       var img = tileFig.querySelector(".tile-shot img");
@@ -250,8 +255,11 @@
     var fill = prog.querySelector(".progress-fill");
     var show = function () { fill.style.width = pct + "%"; };
     if ("IntersectionObserver" in window && !reduceMotion) {
-      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { show(); io.disconnect(); } }, { threshold: 0.4 });
-      io.observe(prog);
+      new IntersectionObserver(function (es) {
+        var e = es[es.length - 1];
+        if (e.isIntersecting && e.intersectionRatio >= 0.4) show();
+        else if (!e.isIntersecting) fill.style.width = "0";
+      }, { threshold: [0, 0.4] }).observe(prog);
     } else show();
   }
 
@@ -274,10 +282,51 @@
     a.append(a.getAttribute("data-user"), document.createElement("wbr"), "@" + a.getAttribute("data-domain"));
   });
 
+  /* ---------- Scroll reveals: each block eases in as it arrives, and resets once it has left the screen,
+     so it plays again whether the reader scrolls down or back up. Works inside the Squarespace iframe too:
+     IntersectionObserver measures against the top-level page's viewport. ---------- */
+  var canReveal = "IntersectionObserver" in window && !reduceMotion;
+  function onEnterLeave(el, ratio, enter, leave) {
+    var inside = false;
+    new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      if (!inside && e.isIntersecting && e.intersectionRatio >= ratio) { inside = true; enter(); }
+      else if (inside && !e.isIntersecting) { inside = false; leave(); }
+    }, { threshold: [0, ratio] }).observe(el);
+  }
+  if (canReveal) {
+    document.documentElement.classList.add("rv-on");
+    [
+      [".hero-title > *, .hero-intro > *", 110],
+      [".band .wrap > h2, .band .wrap > .lede", 90],
+      ["#problem .stats > p", 90], ["#problem .prose > p", 90], ["#problem table.compare", 0],
+      ["#tile-fig", 0], ["#how .steps > li", 120], ["#scale .ladder > li", 120],
+      ["#uses .uses > div", 90], ["#uses .pathway", 0], ["#team .member", 90],
+      [".bench > figure", 140], ["#sources .wrap > *:not(h2)", 0]
+    ].forEach(function (g) {
+      var seen = new Map();
+      document.querySelectorAll(g[0]).forEach(function (el) {
+        var n = seen.get(el.parentNode) || 0; seen.set(el.parentNode, n + 1);
+        el.classList.add("rv"); el.style.setProperty("--d", (n * g[1]) + "ms");
+        onEnterLeave(el, 0.12, function () { el.classList.add("in"); }, function () { el.classList.remove("in"); });
+      });
+    });
+    document.querySelectorAll(".hist .hcol").forEach(function (c, i) { c.style.setProperty("--hd", (i * 55) + "ms"); });
+  }
+
   /* ---------- Opening: the map pixelates in, the counters climb, then the divider shows itself off ---------- */
   var elPre = document.getElementById("count-pre"), elDead = document.getElementById("count-dead"), elPct = document.getElementById("count-pct");
   var replay = document.getElementById("replay"), hint = document.getElementById("swipe-hint");
   var REST = 50;
+  var cellPanel = document.querySelector(".cell-panel");
+  [].forEach.call(cellPanel.querySelectorAll(".waffle-key, .cell-note, .numbers h3, .stat-list > div, .numbers .fine"), function (el, i) {
+    el.classList.add("fade"); el.style.setProperty("--d", (i * 70) + "ms");
+  });
+  function panelHold(on) {
+    cellPanel.classList.toggle("hold", on);
+    panel.waffle.classList.toggle("building", on);
+    if (on) for (var i = 0; i < 100; i++) dots[i].classList.remove("on");
+  }
   function setCounts(pre, dead) {
     elPre.textContent = fmt(pre); elDead.textContent = fmt(dead);
     elPct.textContent = (pre ? Math.round(100 * dead / pre) : 0) + "%";
@@ -285,18 +334,19 @@
   function finishIntro() {
     if (!intro) return;
     cancelAnimationFrame(intro.raf); intro = null; swipe.classList.remove("counting");
+    panelHold(false); resetPanel();
     setSwipe(REST); setCounts(912116, 649455); exDraw(); replay.hidden = false;
   }
   function stopDemo() {
     if (intro && intro.demo) { cancelAnimationFrame(intro.raf); intro = null; exDraw(); replay.hidden = false; }
     swipe.classList.add("touched");
   }
-  var ease = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+  // Quintic in-out: a speed ramp that eases off the mark, rushes through the middle and lands softly
+  var ease = function (t) { return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2; };
 
   function demoSlider() {
-    // A clear right -> far left -> middle sweep at a medium pace: hold at the right edge,
-    // sweep all the way left to reveal MTBS, pause, then settle in the middle.
-    var keys = [[100, 0], [100, 400], [0, 2200], [0, 2600], [REST, 3800]], t0 = null;
+    // Right edge -> far left (revealing MTBS) -> a beat -> back to the middle, each leg speed-ramped
+    var keys = [[100, 0], [100, 150], [0, 1250], [0, 1500], [REST, 2300]], t0 = null;
     intro = { demo: true, raf: 0 };
     swipe.classList.add("demo");
     function step(ts) {
@@ -310,6 +360,17 @@
       else { intro = null; swipe.classList.remove("demo"); replay.hidden = false; }
     }
     intro.raf = requestAnimationFrame(step);
+  }
+
+  function blankCastle() {
+    if (reduceMotion || !data["600m"]) return;
+    if (intro) cancelAnimationFrame(intro.raf);
+    intro = { demo: false, raf: 0 }; // holds exDraw off until the next count-in
+    hover = null; tip.hidden = true;
+    swipe.classList.remove("demo"); swipe.classList.add("counting"); setSwipe(100);
+    var g = fitCanvas(exCanvas); g.ctx.fillStyle = "#f6f1e9"; g.ctx.fillRect(0, 0, g.w, g.h);
+    panelHold(true); setPanel("Whole fire", 0, 0); setCounts(0, 0);
+    document.querySelectorAll(".stat-list .pick").forEach(function (p) { p.classList.remove("on"); });
   }
 
   function countIn() {
@@ -329,6 +390,12 @@
     var dur = 5000, start = null, drawn = 0, pre = 0, dead = 0;
     intro = { demo: false, raf: 0 };
     setCounts(0, 0);
+    // the panel's 100 dots arrive in their own random order, in step with the squares
+    panelHold(true); setPanel("Whole fire", 0, 0);
+    var killedDots = 71, rank = [];
+    for (var r = 0; r < 100; r++) { rank.push(r); dots[r].classList.toggle("d", r < killedDots); }
+    for (var q = 99; q > 0; q--) { var s2 = Math.floor(Math.random() * (q + 1)); var tq = rank[q]; rank[q] = rank[s2]; rank[s2] = tq; }
+    var dotsOn = 0;
     function frame(ts) {
       if (!intro) return;
       if (start === null) start = ts;
@@ -337,8 +404,14 @@
       var upto = Math.round(eased * order.length);
       for (; drawn < upto; drawn++) { var c = order[drawn]; drawCell(g.ctx, g.u, c); pre += c.pre; dead += c.dead; }
       setCounts(pre, dead);
+      panel.dead.textContent = fmt(dead); panel.pre.textContent = fmt(pre);
+      for (var want = Math.round(eased * 100); dotsOn < want; dotsOn++) dots[rank[dotsOn]].classList.add("on");
       if (p < 1) intro.raf = requestAnimationFrame(frame);
-      else { intro = null; swipe.classList.remove("counting"); setCounts(912116, 649455); exDraw(); setTimeout(function () { if (!intro && !swipe.classList.contains("touched")) demoSlider(); }, 600); }
+      else {
+        intro = null; swipe.classList.remove("counting"); setCounts(912116, 649455);
+        panelHold(false); resetPanel(); exDraw(); // the panel's key, note and numbers fade in now
+        setTimeout(function () { if (!intro && !swipe.classList.contains("touched")) demoSlider(); }, 300);
+      }
     }
     intro.raf = requestAnimationFrame(frame);
   }
@@ -353,18 +426,30 @@
   /* ---------- Start ---------- */
   resetPanel();
   load("600m").then(function () {
-    // Play the opening when the map is actually on screen (straight away on desktop, after a scroll on phones)
-    if (!("IntersectionObserver" in window) || reduceMotion) { countIn(); return; }
-    setSwipe(100); swipe.classList.add("counting");
+    // Play the opening whenever the map comes on screen (straight away on desktop, after a scroll on phones),
+    // and again each time the reader scrolls away and comes back
+    if (!canReveal) { countIn(); return; }
+    blankCastle();
+    // The map and its panel count as one block (on phones the panel sits below the map):
+    // it plays when either comes into view and resets only once both have left the screen
+    var shown = new Map(), armed = true;
     var io = new IntersectionObserver(function (es) {
-      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); countIn(); }
-    }, { threshold: 0.35 });
-    io.observe(swipe);
+      es.forEach(function (e) {
+        if (e.isIntersecting && e.intersectionRatio >= 0.2) shown.set(e.target, true);
+        else if (!e.isIntersecting) shown.set(e.target, false);
+      });
+      var any = shown.get(swipe) || shown.get(cellPanel);
+      if (any && armed) { armed = false; if (skipPlay) skipPlay = false; else countIn(); }
+      else if (!armed && shown.get(swipe) === false && shown.get(cellPanel) === false) { armed = true; skipPlay = false; blankCastle(); }
+    }, { threshold: [0, 0.2] });
+    io.observe(swipe); io.observe(cellPanel);
   }).catch(function () { setCounts(912116, 649455); });
 
-  var rt;
+  var rt, lastW = window.innerWidth;
   window.addEventListener("resize", function () {
+    if (window.innerWidth === lastW) return; // the embed growing taller is not a reason to stop the show
+    lastW = window.innerWidth;
     clearTimeout(rt);
-    rt = setTimeout(function () { if (intro && !intro.demo) finishIntro(); exDraw(); }, 120);
+    rt = setTimeout(function () { if (intro && !intro.demo && intro.raf) finishIntro(); exDraw(); }, 120);
   });
 })();
