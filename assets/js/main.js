@@ -277,7 +277,7 @@
   /* ---------- Opening: the map pixelates in, the counters climb, then the divider shows itself off ---------- */
   var elPre = document.getElementById("count-pre"), elDead = document.getElementById("count-dead"), elPct = document.getElementById("count-pct");
   var replay = document.getElementById("replay"), hint = document.getElementById("swipe-hint");
-  var REST = 62;
+  var REST = 50;
   function setCounts(pre, dead) {
     elPre.textContent = fmt(pre); elDead.textContent = fmt(dead);
     elPct.textContent = (pre ? Math.round(100 * dead / pre) : 0) + "%";
@@ -294,8 +294,9 @@
   var ease = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
 
   function demoSlider() {
-    // 100 -> 22 -> 82 -> rest, so people see both maps and the handle moving
-    var keys = [[100, 0], [22, 1300], [82, 2500], [REST, 3200]], t0 = null;
+    // A clear right -> far left -> middle sweep at a medium pace: hold at the right edge,
+    // sweep all the way left to reveal MTBS, pause, then settle in the middle.
+    var keys = [[100, 0], [100, 700], [0, 3100], [0, 3600], [REST, 5300]], t0 = null;
     intro = { demo: true, raf: 0 };
     swipe.classList.add("demo");
     function step(ts) {
@@ -303,7 +304,7 @@
       if (t0 === null) t0 = ts;
       var t = ts - t0, k = 1;
       while (k < keys.length - 1 && t > keys[k][1]) k++;
-      var a = keys[k - 1], b = keys[k], f = Math.min(1, Math.max(0, (t - a[1]) / (b[1] - a[1])));
+      var a = keys[k - 1], b = keys[k], f = b[1] > a[1] ? Math.min(1, Math.max(0, (t - a[1]) / (b[1] - a[1]))) : 1;
       setSwipe(a[0] + (b[0] - a[0]) * ease(f));
       if (t < keys[keys.length - 1][1]) intro.raf = requestAnimationFrame(step);
       else { intro = null; swipe.classList.remove("demo"); replay.hidden = false; }
@@ -325,18 +326,19 @@
     g.ctx.fillStyle = "#f6f1e9"; g.ctx.fillRect(0, 0, g.w, g.h);
     var order = d.cells.slice();
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
-    var dur = 2600, start = null, drawn = 0, pre = 0, dead = 0;
+    var dur = 7000, start = null, drawn = 0, pre = 0, dead = 0;
     intro = { demo: false, raf: 0 };
     setCounts(0, 0);
     function frame(ts) {
       if (!intro) return;
       if (start === null) start = ts;
-      var p = Math.min(1, (ts - start) / dur), eased = 1 - Math.pow(1 - p, 2.2);
+      // gentle ease-in-out so the squares arrive steadily rather than all at once
+      var p = Math.min(1, (ts - start) / dur), eased = 0.5 - Math.cos(Math.PI * p) / 2;
       var upto = Math.round(eased * order.length);
       for (; drawn < upto; drawn++) { var c = order[drawn]; drawCell(g.ctx, g.u, c); pre += c.pre; dead += c.dead; }
       setCounts(pre, dead);
       if (p < 1) intro.raf = requestAnimationFrame(frame);
-      else { intro = null; swipe.classList.remove("counting"); setCounts(912116, 649455); exDraw(); setTimeout(function () { if (!intro && !swipe.classList.contains("touched")) demoSlider(); }, 450); }
+      else { intro = null; swipe.classList.remove("counting"); setCounts(912116, 649455); exDraw(); setTimeout(function () { if (!intro && !swipe.classList.contains("touched")) demoSlider(); }, 600); }
     }
     intro.raf = requestAnimationFrame(frame);
   }
