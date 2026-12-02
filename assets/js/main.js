@@ -296,7 +296,7 @@
   function demoSlider() {
     // A clear right -> far left -> middle sweep at a medium pace: hold at the right edge,
     // sweep all the way left to reveal MTBS, pause, then settle in the middle.
-    var keys = [[100, 0], [100, 700], [0, 3100], [0, 3600], [REST, 5300]], t0 = null;
+    var keys = [[100, 0], [100, 400], [0, 2200], [0, 2600], [REST, 3800]], t0 = null;
     intro = { demo: true, raf: 0 };
     swipe.classList.add("demo");
     function step(ts) {
@@ -326,7 +326,7 @@
     g.ctx.fillStyle = "#f6f1e9"; g.ctx.fillRect(0, 0, g.w, g.h);
     var order = d.cells.slice();
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
-    var dur = 7000, start = null, drawn = 0, pre = 0, dead = 0;
+    var dur = 5000, start = null, drawn = 0, pre = 0, dead = 0;
     intro = { demo: false, raf: 0 };
     setCounts(0, 0);
     function frame(ts) {
