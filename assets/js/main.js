@@ -83,47 +83,11 @@
       .then(function (j) { data[res] = prepare(j); return data[res]; });
   }
 
-  /* ---------- Hero: the fire counts itself in ---------- */
-  var heroCanvas = document.getElementById("hero-canvas");
-  var elPre = document.getElementById("count-pre"), elDead = document.getElementById("count-dead"), elPct = document.getElementById("count-pct");
-  var replay = document.getElementById("replay");
-  var heroAnim = null;
-
-  function heroDrawAll(d) {
-    var g = fitCanvas(heroCanvas);
-    g.ctx.clearRect(0, 0, g.w, g.h);
-    d.cells.forEach(function (c) { drawCell(g.ctx, g.u, c); });
-  }
-
-  function heroRun(d) {
-    if (heroAnim) cancelAnimationFrame(heroAnim);
-    if (reduceMotion) { heroDrawAll(d); return; }
-    var g = fitCanvas(heroCanvas);
-    g.ctx.clearRect(0, 0, g.w, g.h);
-    var order = d.cells.slice();
-    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
-    var dur = 2600, start = null, drawn = 0, pre = 0, dead = 0;
-    replay.hidden = true;
-    function frame(ts) {
-      if (start === null) start = ts;
-      var p = Math.min(1, (ts - start) / dur), eased = 1 - Math.pow(1 - p, 2.2);
-      var upto = Math.round(eased * order.length);
-      for (; drawn < upto; drawn++) { var c = order[drawn]; drawCell(g.ctx, g.u, c); pre += c.pre; dead += c.dead; }
-      elPre.textContent = fmt(pre); elDead.textContent = fmt(dead);
-      elPct.textContent = (pre ? Math.round(100 * dead / pre) : 0) + "%";
-      if (p < 1) heroAnim = requestAnimationFrame(frame);
-      else { heroAnim = null; replay.hidden = false; }
-    }
-    heroAnim = requestAnimationFrame(frame);
-  }
-
-  replay.addEventListener("click", function () { load("600m").then(heroRun); });
-
   /* ---------- Explorer ---------- */
   var exCanvas = document.getElementById("explore-canvas");
   var swipe = document.getElementById("swipe");
   var tip = document.getElementById("tip");
-  var exRes = "600m", hover = null, exGeom = null;
+  var exRes = "600m", hover = null, exGeom = null, intro = null;
   var panel = {
     where: document.getElementById("cell-where"), dead: document.getElementById("cell-dead"),
     pre: document.getElementById("cell-pre"), waffle: document.getElementById("waffle")
@@ -141,7 +105,7 @@
   function resetPanel() { setPanel("Whole fire", 912116, 649455); }
 
   function exDraw() {
-    var d = data[exRes]; if (!d) return;
+    var d = data[exRes]; if (!d || (intro && !intro.demo)) return;
     exGeom = fitCanvas(exCanvas);
     var ctx = exGeom.ctx;
     ctx.fillStyle = "#f6f1e9"; ctx.fillRect(0, 0, exGeom.w, exGeom.h);
@@ -224,8 +188,9 @@
     grabEl.addEventListener("pointerup", function () { dragging = false; });
     grabEl.addEventListener("pointercancel", function () { dragging = false; });
     set(+input.value);
+    return set;
   }
-  makeSwipe(swipe, document.getElementById("swipe-range"), document.querySelector("#swipe-line span"));
+  var setSwipe = makeSwipe(swipe, document.getElementById("swipe-range"), document.querySelector("#swipe-line span"));
   var ba = document.getElementById("ba");
   makeSwipe(ba, ba.querySelector("input"), ba);
 
@@ -309,18 +274,95 @@
     a.append(a.getAttribute("data-user"), document.createElement("wbr"), "@" + a.getAttribute("data-domain"));
   });
 
+  /* ---------- Opening: the map pixelates in, the counters climb, then the divider shows itself off ---------- */
+  var elPre = document.getElementById("count-pre"), elDead = document.getElementById("count-dead"), elPct = document.getElementById("count-pct");
+  var replay = document.getElementById("replay"), hint = document.getElementById("swipe-hint");
+  var REST = 62;
+  function setCounts(pre, dead) {
+    elPre.textContent = fmt(pre); elDead.textContent = fmt(dead);
+    elPct.textContent = (pre ? Math.round(100 * dead / pre) : 0) + "%";
+  }
+  function finishIntro() {
+    if (!intro) return;
+    cancelAnimationFrame(intro.raf); intro = null; swipe.classList.remove("counting");
+    setSwipe(REST); setCounts(912116, 649455); exDraw(); replay.hidden = false;
+  }
+  function stopDemo() {
+    if (intro && intro.demo) { cancelAnimationFrame(intro.raf); intro = null; exDraw(); replay.hidden = false; }
+    swipe.classList.add("touched");
+  }
+  var ease = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+
+  function demoSlider() {
+    // 100 -> 22 -> 82 -> rest, so people see both maps and the handle moving
+    var keys = [[100, 0], [22, 1300], [82, 2500], [REST, 3200]], t0 = null;
+    intro = { demo: true, raf: 0 };
+    swipe.classList.add("demo");
+    function step(ts) {
+      if (!intro) return;
+      if (t0 === null) t0 = ts;
+      var t = ts - t0, k = 1;
+      while (k < keys.length - 1 && t > keys[k][1]) k++;
+      var a = keys[k - 1], b = keys[k], f = Math.min(1, Math.max(0, (t - a[1]) / (b[1] - a[1])));
+      setSwipe(a[0] + (b[0] - a[0]) * ease(f));
+      if (t < keys[keys.length - 1][1]) intro.raf = requestAnimationFrame(step);
+      else { intro = null; swipe.classList.remove("demo"); replay.hidden = false; }
+    }
+    intro.raf = requestAnimationFrame(step);
+  }
+
+  function countIn() {
+    if (exRes !== "600m") document.querySelector('.res-toggle button[data-res="600m"]').click();
+    if (intro) cancelAnimationFrame(intro.raf);
+    intro = null; hover = null; resetPanel();
+    var d = data["600m"];
+    if (reduceMotion) { setSwipe(REST); setCounts(912116, 649455); exDraw(); return; }
+    replay.hidden = true;
+    swipe.classList.remove("touched");
+    setSwipe(100); // MortaliTREE fills the frame while it counts in
+    swipe.classList.add("counting");
+    var g = fitCanvas(exCanvas);
+    g.ctx.fillStyle = "#f6f1e9"; g.ctx.fillRect(0, 0, g.w, g.h);
+    var order = d.cells.slice();
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    var dur = 2600, start = null, drawn = 0, pre = 0, dead = 0;
+    intro = { demo: false, raf: 0 };
+    setCounts(0, 0);
+    function frame(ts) {
+      if (!intro) return;
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / dur), eased = 1 - Math.pow(1 - p, 2.2);
+      var upto = Math.round(eased * order.length);
+      for (; drawn < upto; drawn++) { var c = order[drawn]; drawCell(g.ctx, g.u, c); pre += c.pre; dead += c.dead; }
+      setCounts(pre, dead);
+      if (p < 1) intro.raf = requestAnimationFrame(frame);
+      else { intro = null; swipe.classList.remove("counting"); setCounts(912116, 649455); exDraw(); setTimeout(function () { if (!intro && !swipe.classList.contains("touched")) demoSlider(); }, 450); }
+    }
+    intro.raf = requestAnimationFrame(frame);
+  }
+
+  // Any hand on the divider, the size toggle or the map ends the show
+  document.querySelector("#swipe-line span").addEventListener("pointerdown", stopDemo);
+  document.getElementById("swipe-range").addEventListener("keydown", stopDemo);
+  document.querySelectorAll(".res-toggle button").forEach(function (b) { b.addEventListener("click", function () { if (intro && !intro.demo) finishIntro(); else stopDemo(); }, true); });
+  exCanvas.addEventListener("pointerdown", function () { if (intro && !intro.demo) finishIntro(); });
+  replay.addEventListener("click", function () { load("600m").then(countIn); });
+
   /* ---------- Start ---------- */
   resetPanel();
-  load("600m").then(function (d) { heroRun(d); exDraw(); })
-    .catch(function () {
-      // Data could not load (e.g. opened from disk). Keep the final numbers and show the static figure.
-      heroCanvas.insertAdjacentHTML("afterend", '<img src="assets/img/castle-mortality-600m.webp" alt="">');
-      heroCanvas.remove(); replay.hidden = true;
-    });
+  load("600m").then(function () {
+    // Play the opening when the map is actually on screen (straight away on desktop, after a scroll on phones)
+    if (!("IntersectionObserver" in window) || reduceMotion) { countIn(); return; }
+    setSwipe(100); swipe.classList.add("counting");
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); countIn(); }
+    }, { threshold: 0.35 });
+    io.observe(swipe);
+  }).catch(function () { setCounts(912116, 649455); });
 
   var rt;
   window.addEventListener("resize", function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { if (data["600m"] && !heroAnim) heroDrawAll(data["600m"]); exDraw(); }, 120);
+    rt = setTimeout(function () { if (intro && !intro.demo) finishIntro(); exDraw(); }, 120);
   });
 })();
