@@ -409,3 +409,20 @@ p { margin: 0 0 1em; }
 @media (prefers-reduced-motion: reduce) {
   .rv-on .rv, .rv-on .bars-fig .bar, .rv-on .hist-fig .hbar, .rv-on .hist-fig .hval { opacity: 1; transform: none; }
 }
+
+/* ---------- Colorblind mode ---------- */
+.cb { --live: #1f6fb5; --live-bright: #7cc0f0; }
+.cb-toggle {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  font: 700 0.82rem/1 var(--sans); color: var(--ink); background: #fff8;
+  border: 1px solid var(--rule); border-radius: 999px; padding: 7px 12px; cursor: pointer;
+}
+.cb-toggle:hover { border-color: var(--ink); }
+.cb-toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+/* two half-dots: the pair of colours the switch toggles between */
+.cb-swatch { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(90deg, var(--vermilion) 50%, #2b8f53 50%); }
+.cb .cb-swatch { background: linear-gradient(90deg, var(--vermilion) 50%, #1f6fb5 50%); }
+.site-nav .cb-toggle { margin-left: 4px; }
+.cb-inline { display: none; }
+.embedded .cb-inline { display: inline-flex; }
+.site-nav nav { margin-left: auto; }

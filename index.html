@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/style.css?v=18">
+<link rel="stylesheet" href="assets/css/style.css?v=19">
 </head>
 <body>
 
@@ -26,6 +26,7 @@
       <a href="#scale">Scaling up</a>
       <a href="#team">Team</a>
     </nav>
+    <button class="cb-toggle" type="button" aria-pressed="false" title="Swap red–green pairs for colours that colourblind readers can tell apart"><span class="cb-swatch" aria-hidden="true"></span>Colorblind mode</button>
   </div>
 </header>
 
@@ -63,10 +64,11 @@
               <button type="button" class="on" data-res="600m" aria-pressed="true">600 m squares</button>
               <button type="button" data-res="300m" aria-pressed="false">300 m squares</button>
             </div>
+            <button class="cb-toggle cb-inline" type="button" aria-pressed="false" title="Swap red–green pairs for colours that colourblind readers can tell apart"><span class="cb-swatch" aria-hidden="true"></span>Colorblind mode</button>
             <p class="map-note"><b>The Castle Fire, August 2020.</b> Drag the divider to compare with the MTBS burn-severity map; point at any square to see its trees.<sup><a href="#s5">5</a>,<a href="#s6">6</a></sup></p>
           </div>
           <div class="swipe" id="swipe">
-            <img src="assets/img/castle-mtbs.webp" alt="MTBS burn severity map of the Castle Fire, classed unburned to low, low, moderate and high." class="swipe-under" width="481" height="421">
+            <img src="assets/img/castle-mtbs.webp" data-cb-src="assets/img/castle-mtbs-cb.webp" alt="MTBS burn severity map of the Castle Fire, classed unburned to low, low, moderate and high." class="swipe-under" width="481" height="421">
             <canvas id="explore-canvas" class="swipe-over" aria-hidden="true"></canvas>
             <span class="swipe-tag left">MortaliTREE: trees killed</span>
             <span class="swipe-tag right">MTBS: burn severity</span>
@@ -81,11 +83,11 @@
               <span class="ramp-ticks"><span>0%</span><span>50%</span><span>100%</span></span>
             </div>
             <ul class="legend mtbs" aria-label="MTBS burn severity classes">
-              <li><i style="background:#006400"></i>Unburned–low</li>
-              <li><i style="background:#7fffd4"></i>Low</li>
-              <li><i style="background:#ffff00"></i>Moderate</li>
-              <li><i style="background:#ff0000"></i>High</li>
-              <li><i style="background:#7fff00"></i>Increased greenness</li>
+              <li><i style="background:#006400" data-cb-bg="#2a6db5"></i>Unburned–low</li>
+              <li><i style="background:#7fffd4" data-cb-bg="#56b4e9"></i>Low</li>
+              <li><i style="background:#ffff00" data-cb-bg="#d9a41c"></i>Moderate</li>
+              <li><i style="background:#ff0000" data-cb-bg="#c8401a"></i>High</li>
+              <li><i style="background:#7fff00" data-cb-bg="#cc6f9e"></i>Increased greenness</li>
             </ul>
           </div>
         </div>
@@ -173,11 +175,11 @@
   <section class="band dark" id="how">
     <div class="wrap">
       <h2>How it works</h2>
-      <p class="lede">Inside one 1.2 km tile at the burn edge, tree by tree. Every dot below is a tree the model found: green survived, red died.</p>
+      <p class="lede">Inside one 1.2 km tile at the burn edge, tree by tree. Every dot below is a tree the model found: <span data-cb="blue survived, red died">green survived, red died</span>.</p>
 
       <figure class="tile-fig" id="tile-fig">
         <div class="tile-shot">
-          <img src="assets/img/tile-magnified.webp" alt="Aerial image of one 1.2 kilometre tile after the fire, with thousands of detected trees marked as red (dead) or green (survived) dots." width="560" height="560">
+          <img src="assets/img/tile-magnified.webp" data-cb-src="assets/img/tile-magnified-cb.webp" alt="Aerial image of one 1.2 kilometre tile after the fire, with thousands of detected trees marked as red (dead) or green (survived) dots." data-cb-alt="Aerial image of one 1.2 kilometre tile after the fire, with thousands of detected trees marked as red (dead) or blue (survived) dots." width="560" height="560">
           <p class="tile-cap">One 1.2 km tile, magnified. Burned slopes on the left, surviving forest on the right.</p>
         </div>
         <div class="tile-map">
@@ -190,20 +192,20 @@
 
       <ol class="steps">
         <li>
-          <img src="assets/img/step1-dots-2020.webp" alt="Aerial image of dense forest in 2020 with a green dot on each tree the model found." width="640" height="640">
+          <img src="assets/img/step1-dots-2020.webp" data-cb-src="assets/img/step1-dots-2020-cb.webp" alt="Aerial image of dense forest in 2020 with a green dot on each tree the model found." data-cb-alt="Aerial image of dense forest in 2020 with a blue dot on each tree the model found." width="640" height="640">
           <h3>Find every tree</h3>
           <p>A deep-learning computer vision model finds each tree crown in images flown two weeks before the fire.<sup><a href="#s5">5</a></sup></p>
         </li>
         <li>
           <div class="ba" id="ba">
-            <img src="assets/img/step1-dots-2020.webp" alt="" width="640" height="640">
-            <img src="assets/img/step2-dots-2022.webp" alt="The same patch in 2022: trees marked green survived, red died, with burned ground in the lower half." class="ba-after" width="640" height="640">
+            <img src="assets/img/step1-dots-2020.webp" data-cb-src="assets/img/step1-dots-2020-cb.webp" alt="" width="640" height="640">
+            <img src="assets/img/step2-dots-2022.webp" data-cb-src="assets/img/step2-dots-2022-cb.webp" alt="The same patch in 2022: trees marked green survived, red died, with burned ground in the lower half." data-cb-alt="The same patch in 2022: trees marked blue survived, red died, with burned ground in the lower half." class="ba-after" width="640" height="640">
             <span class="ba-tag l">2020</span><span class="ba-tag r">2022</span>
             <div class="ba-line" aria-hidden="true"></div>
             <input type="range" min="0" max="100" value="50" aria-label="Compare the patch before the fire (2020) and after (2022)">
           </div>
           <h3>Find it again</h3>
-          <p>Each tree is looked for in 2022 imagery. <span class="g">Green: survived.</span> <span class="r">Red: dead.</span><sup><a href="#s6">6</a></sup> Drag to compare.</p>
+          <p>Each tree is looked for in 2022 imagery. <span class="g" data-cb="Blue: survived.">Green: survived.</span> <span class="r">Red: dead.</span><sup><a href="#s6">6</a></sup> Drag to compare.</p>
         </li>
         <li>
           <img src="assets/img/step3-grid.webp" alt="The same patch overlaid with a grid of small squares coloured by share of trees killed: pale in the surviving forest at the top, dark red across the burn below." width="640" height="640">
@@ -332,7 +334,7 @@
   </div>
 </footer>
 
-<script src="assets/js/site-config.js?v=18"></script>
-<script src="assets/js/main.js?v=18"></script>
+<script src="assets/js/site-config.js?v=19"></script>
+<script src="assets/js/main.js?v=19"></script>
 </body>
 </html>

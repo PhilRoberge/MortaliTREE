@@ -32,6 +32,37 @@
     });
   }
 
+  /* ---------- Colorblind mode: swaps every red–green pair (tree dots, the waffle, the MTBS classes)
+     for blue / vermilion / amber colours that stay distinct with red–green colour blindness.
+     The YlOrRd ramp stays: it runs light to dark, so it reads by lightness alone. ---------- */
+  var cbButtons = document.querySelectorAll(".cb-toggle");
+  function setColorblind(on, remember) {
+    document.documentElement.classList.toggle("cb", on);
+    cbButtons.forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    document.querySelectorAll("[data-cb]").forEach(function (el) {
+      if (el.dataset.std === undefined) el.dataset.std = el.textContent;
+      el.textContent = on ? el.dataset.cb : el.dataset.std;
+    });
+    document.querySelectorAll("img[data-cb-src]").forEach(function (img) {
+      if (img.dataset.stdSrc === undefined) { img.dataset.stdSrc = img.getAttribute("src"); img.dataset.stdAlt = img.alt; }
+      img.src = on ? img.dataset.cbSrc : img.dataset.stdSrc;
+      if (img.dataset.cbAlt) img.alt = on ? img.dataset.cbAlt : img.dataset.stdAlt;
+    });
+    document.querySelectorAll("[data-cb-bg]").forEach(function (el) {
+      if (el.dataset.stdBg === undefined) el.dataset.stdBg = el.style.background;
+      el.style.background = on ? el.dataset.cbBg : el.dataset.stdBg;
+    });
+    if (remember) { try { localStorage.setItem("mortalitree-colorblind", on ? "1" : "0"); } catch (e) {} }
+  }
+  cbButtons.forEach(function (b) {
+    b.addEventListener("click", function () { setColorblind(!document.documentElement.classList.contains("cb"), true); });
+  });
+  (function () {
+    var on = /[?&]colorblind=1\b/.test(location.search);
+    try { on = on || localStorage.getItem("mortalitree-colorblind") === "1"; } catch (e) {}
+    if (on) setColorblind(true, false);
+  })();
+
   /* ---------- Colour ramp (YlOrRd, as in the one-pager) ---------- */
   var RAMP = ["#ffffcc", "#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#800026"]
     .map(function (h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; });
