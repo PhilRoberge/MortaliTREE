@@ -403,7 +403,7 @@ p { margin: 0 0 1em; }
 /* Castle panel: the 100 dots arrive one by one with the map, then the key, note and numbers fade in */
 .waffle.building i { opacity: 0; transform: scale(0.2); }
 .waffle.building i.on { opacity: 1; transform: none; transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.cell-panel .fade { transition: opacity 0.7s ease var(--d, 0ms), transform 0.8s cubic-bezier(0.2, 0.65, 0.25, 1) var(--d, 0ms); }
+.cell-panel .fade { --d: calc(var(--i, 0) * var(--step, 70ms)); transition: opacity 0.7s ease var(--d), transform 0.8s cubic-bezier(0.2, 0.65, 0.25, 1) var(--d); }
 .cell-panel.hold .fade { opacity: 0; transform: translateY(12px); transition: none; }
 
 @media (prefers-reduced-motion: reduce) {

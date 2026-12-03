@@ -351,8 +351,14 @@
   var REST = 50;
   var cellPanel = document.querySelector(".cell-panel");
   [].forEach.call(cellPanel.querySelectorAll(".waffle-key, .cell-note, .numbers h3, .stat-list > div, .numbers .fine"), function (el, i) {
-    el.classList.add("fade"); el.style.setProperty("--d", (i * 70) + "ms");
+    el.classList.add("fade"); el.style.setProperty("--i", i);
   });
+  // Fade the key, note and numbers in one after another; `step` is the gap between them
+  function panelFadeIn(step) {
+    cellPanel.style.setProperty("--step", step + "ms");
+    void cellPanel.offsetWidth; // commit the hidden state so the fade actually runs
+    cellPanel.classList.remove("hold");
+  }
   function panelHold(on) {
     cellPanel.classList.toggle("hold", on);
     panel.waffle.classList.toggle("building", on);
@@ -365,7 +371,7 @@
   function finishIntro() {
     if (!intro) return;
     cancelAnimationFrame(intro.raf); intro = null; swipe.classList.remove("counting");
-    panelHold(false); resetPanel();
+    panelHold(false); panelFadeIn(40); resetPanel();
     setSwipe(REST); setCounts(912116, 649455); exDraw(); replay.hidden = false;
   }
   function stopDemo() {
@@ -423,6 +429,7 @@
     setCounts(0, 0);
     // the panel's 100 dots arrive in their own random order, in step with the squares
     panelHold(true); setPanel("Whole fire", 0, 0);
+    panelFadeIn(360); // the numbers arrive alongside the dots, spread across the fill
     var killedDots = 71, rank = [];
     for (var r = 0; r < 100; r++) { rank.push(r); dots[r].classList.toggle("d", r < killedDots); }
     for (var q = 99; q > 0; q--) { var s2 = Math.floor(Math.random() * (q + 1)); var tq = rank[q]; rank[q] = rank[s2]; rank[s2] = tq; }
@@ -440,7 +447,7 @@
       if (p < 1) intro.raf = requestAnimationFrame(frame);
       else {
         intro = null; swipe.classList.remove("counting"); setCounts(912116, 649455);
-        panelHold(false); resetPanel(); exDraw(); // the panel's key, note and numbers fade in now
+        panelHold(false); resetPanel(); exDraw();
         setTimeout(function () { if (!intro && !swipe.classList.contains("touched")) demoSlider(); }, 300);
       }
     }
