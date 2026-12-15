@@ -518,7 +518,7 @@ p { margin: 0 0 1em; }
 .pstats p { font-size: 0.9rem; }
 .pstats strong { font-size: clamp(1.35rem, 2vw, 1.7rem); margin-bottom: 4px; }
 @media (min-width: 721px) { .pstats strong { white-space: nowrap; } }
-.gaps-h { margin: 64px 0 16px; padding-top: 24px; border-top: 1px solid var(--rule); font-size: clamp(1.25rem, 2vw, 1.5rem); }
+.gaps-h { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--rule); }
 .compare td:last-child { color: var(--ink); }
 .compare tr.us td:last-child { color: var(--vermilion); font-weight: 700; }
 /* Why it matters: four numbers right under the title, above the map */
