@@ -292,7 +292,12 @@ p { margin: 0 0 1em; }
 .ladder li.now .stage::after, .ladder li.next .stage::after { border-top-style: dotted; }
 .ladder-type { align-items: flex-end; }
 .ladder-type p { margin: 0; font-size: 0.95rem; line-height: 1.4; color: var(--muted); max-width: 15em; }
-.ladder-type .plane { display: block; width: 34px; height: 34px; fill: var(--vermilion); margin-bottom: 10px; transform: rotate(45deg); }
+.ladder-type .plane { display: block; width: 72px; height: 50px; margin-bottom: 10px; fill: none; stroke: var(--vermilion); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.ladder-type .plane .body { fill: var(--paper); }
+.ladder-type .plane .swath { fill: var(--vermilion); fill-opacity: .14; stroke: none; }
+.ladder-type .plane .beam { stroke-dasharray: 2 2.5; stroke-width: 1.1; }
+.ladder-type .plane .wing { stroke-width: 2.6; }
+.ladder-type .plane .ground { stroke-width: 1.2; }
 .ladder-type b { display: block; font: 700 clamp(2.4rem, 4vw, 3.4rem)/1 var(--serif); color: var(--vermilion); margin-bottom: 8px; }
 .ladder li.later .stage::after { display: none; }
 .ladder h3 { margin-bottom: 6px; }
