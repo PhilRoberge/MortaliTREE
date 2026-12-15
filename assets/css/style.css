@@ -389,6 +389,11 @@ p { margin: 0 0 1em; }
 .bio-toggle:hover .bio-plus::before, .bio-toggle:hover .bio-plus::after { background: var(--paper); }
 .bio-toggle[aria-expanded="true"] .bio-plus { transform: rotate(45deg); background: var(--vermilion); }
 .bio-toggle[aria-expanded="true"] .bio-plus::before, .bio-toggle[aria-expanded="true"] .bio-plus::after { background: var(--paper); }
+.member { position: relative; }
+.bio-close { display: none; position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--paper); color: var(--ink); font: 400 20px/1 var(--sans, sans-serif); cursor: pointer; align-items: center; justify-content: center; z-index: 3; }
+.bio-close:hover { background: var(--vermilion); border-color: var(--vermilion); color: var(--paper); }
+.bio-close:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+.member.open .bio-close { display: flex; }
 .member.open .avatar { border-color: var(--vermilion); box-shadow: 0 0 0 3px var(--paper-2), 0 0 0 4.5px var(--vermilion); }
 .avatar { transition: box-shadow .25s ease, border-color .25s ease; }
 

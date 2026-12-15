@@ -390,6 +390,10 @@
     });
     // clicking a faded card (anywhere but its links) brings that person forward
     teamGrid.querySelectorAll(".member").forEach(function (li) {
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "bio-close"; x.setAttribute("aria-label", "Close bio"); x.innerHTML = "&times;";
+      x.addEventListener("click", function (e) { e.stopPropagation(); showBio(null); });
+      li.appendChild(x);
       li.addEventListener("click", function (e) {
         if (!openId || li.classList.contains("open") || e.target.closest("a")) return;
         showBio(li.getAttribute("data-id"));
