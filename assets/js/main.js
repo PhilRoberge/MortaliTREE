@@ -391,7 +391,7 @@
     [
       [".hero-title > *, .hero-intro > *", 110],
       [".band .wrap > h2, .band .wrap > .lede", 90],
-      [".problem-top > h2", 0], [".pstats > p", 70], ["#problem .prose > p", 90], ["#problem table.compare", 0],
+      [".pstats > p", 70], ["#problem .prose > p", 90], ["#problem table.compare", 0],
       ["#tile-fig", 0], ["#how .steps > li", 120], ["#scale .ladder > li", 120],
       ["#impact .impact-col", 140], ["#team .member", 90],
       [".bench > figure", 140], ["#sources .wrap > *:not(h2)", 0]
