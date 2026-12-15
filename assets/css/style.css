@@ -488,17 +488,18 @@ p { margin: 0 0 1em; }
 /* Impact band: what is new, who it is for, how it scales */
 #impact { background: var(--paper); }
 .impact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; margin-top: 28px; align-items: start; }
-.impact .who { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, auto); grid-auto-flow: column; gap: 0 32px; }
-.impact .who > div { margin-bottom: 22px; }
-.impact .who > div:nth-child(-n+3) { grid-row: span 2; }
-.impact .who > div:nth-child(n+4) { grid-row: span 3; }
-.impact .who > div:nth-child(3), .impact .who > div:nth-child(5) { margin-bottom: 0; }
+.impact .who:not(.new) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, auto); grid-auto-flow: column; gap: 0 32px; }
+.impact .who:not(.new) > div { margin-bottom: 22px; }
+.impact .who:not(.new) > div:nth-child(-n+3) { grid-row: span 2; }
+.impact .who:not(.new) > div:nth-child(n+4) { grid-row: span 3; }
+.impact .who:not(.new) > div:nth-child(3), .impact .who:not(.new) > div:nth-child(5) { margin-bottom: 0; }
 .impact-col { border-top: 3px solid var(--ink); padding-top: 14px; }
 .impact-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; font-size: 0.95rem; line-height: 1.5; color: var(--muted); }
 .impact-points b, .who dt, .scale-steps b { color: var(--ink); }
 .who { margin: 0; display: grid; gap: 14px; }
 .who div { border-left: 3px solid var(--vermilion); padding-left: 14px; }
 .who dt { font: 700 1.05rem var(--serif); margin-bottom: 2px; }
+.who.new { gap: 22px; }
 .who dd { margin: 0; font-size: 0.93rem; line-height: 1.5; color: var(--muted); }
 .scale-steps { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 14px; }
 .scale-steps::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--rule); }
@@ -514,8 +515,8 @@ p { margin: 0 0 1em; }
 }
 @media (max-width: 720px) {
   .stakes-list { gap: 18px 16px; }
-  .impact .who { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
-  .impact .who > div { grid-row: auto !important; margin-bottom: 18px !important; }
+  .impact .who:not(.new) { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+  .impact .who:not(.new) > div { grid-row: auto !important; margin-bottom: 18px !important; }
 }
 
 /* ---------- Scroll reveals (classes added by main.js; nothing is hidden without it) ---------- */
