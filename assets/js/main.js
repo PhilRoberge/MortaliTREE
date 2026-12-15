@@ -304,42 +304,65 @@
     img.onload = function () { var av = li.querySelector(".avatar"); av.textContent = ""; av.appendChild(img); };
     img.src = src;
   });
-  // Bios: each name is a toggle; the chosen bio opens in one full-width panel under the grid.
-  var bioPanel = document.getElementById("bio-panel");
-  if (bioPanel) {
-    var toggles = document.querySelectorAll(".bio-toggle");
+  // Bios: each name is a toggle; the full bio replaces that person's short title in place, and the other cards step back.
+  var teamGrid = document.getElementById("team-grid");
+  if (teamGrid) {
+    var toggles = teamGrid.querySelectorAll(".bio-toggle");
     var openId = null;
     function showBio(id) {
       openId = id;
       toggles.forEach(function (b) {
-        var on = b.getAttribute("aria-controls") === "bio-" + id;
+        var bid = b.getAttribute("aria-controls").replace("bio-", "");
+        var on = bid === id, li = b.closest(".member");
         b.setAttribute("aria-expanded", on ? "true" : "false");
-        b.closest(".member").classList.toggle("open", on);
+        li.classList.toggle("open", on);
+        var bio = document.getElementById("bio-" + bid);
+        if (bio) bio.setAttribute("aria-hidden", on ? "false" : "true");
       });
-      if (id) bioPanel.querySelectorAll(".bio").forEach(function (a) { a.hidden = a.getAttribute("data-for") !== id; });
-      bioPanel.classList.toggle("open", !!id);
-      if (id) {
-        var r = bioPanel.getBoundingClientRect();
-        if (r.top > window.innerHeight - 120) setTimeout(function () { bioPanel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }); }, 60);
-      }
+      teamGrid.classList.toggle("has-open", !!id);
+      sizeOpenCard();
     }
+    // widen the open card to about two columns, shifting it left if it would run past the grid's right edge
+    function sizeOpenCard() {
+      teamGrid.querySelectorAll(".member").forEach(function (li) { li.style.removeProperty("--open-w"); li.style.removeProperty("--open-shift"); });
+      if (!openId) return;
+      var li = teamGrid.querySelector('.member[data-id="' + openId + '"]');
+      var gs = teamGrid.getBoundingClientRect(), cs = getComputedStyle(teamGrid);
+      var cols = cs.gridTemplateColumns.split(" ").length, gap = parseFloat(cs.columnGap) || 0;
+      var colW = (gs.width - gap * (cols - 1)) / cols;
+      var idx = Array.prototype.indexOf.call(teamGrid.querySelectorAll(".member"), li);
+      var left = gs.left + (idx % cols) * (colW + gap);
+      // the card's padding (26px a side) sits outside --open-w; keep its outer edge 12px inside the window
+      var pad = 26, minX = 12, maxX = document.documentElement.clientWidth - 12;
+      var w = Math.min(gs.width, Math.max(colW, 600), maxX - minX - 2 * pad);
+      var shift = Math.min(0, gs.right - (left + w), maxX - pad - w - left);
+      shift = Math.max(shift, minX + pad - left);
+      li.style.setProperty("--open-w", w + "px");
+      li.style.setProperty("--open-shift", shift + "px");
+    }
+    window.addEventListener("resize", function () { if (openId) sizeOpenCard(); });
     toggles.forEach(function (b) {
-      b.addEventListener("click", function () {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
         var id = b.getAttribute("aria-controls").replace("bio-", "");
         showBio(openId === id ? null : id);
       });
     });
-    bioPanel.querySelectorAll(".bio-close").forEach(function (c) {
-      c.addEventListener("click", function () {
-        var id = openId; showBio(null);
-        var t = document.querySelector('.bio-toggle[aria-controls="bio-' + id + '"]'); if (t) t.focus();
+    // clicking a faded card (anywhere but its links) brings that person forward
+    teamGrid.querySelectorAll(".member").forEach(function (li) {
+      li.addEventListener("click", function (e) {
+        if (!openId || li.classList.contains("open") || e.target.closest("a")) return;
+        showBio(li.getAttribute("data-id"));
       });
     });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openId) showBio(null); });
-    // keep the closing animation from cutting the text: hide the article only after the panel has folded
-    bioPanel.addEventListener("transitionend", function (e) {
-      if (e.target === bioPanel && !openId) bioPanel.querySelectorAll(".bio").forEach(function (a) { a.hidden = true; });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && openId) {
+        var t = teamGrid.querySelector('.bio-toggle[aria-controls="bio-' + openId + '"]');
+        showBio(null); if (t) t.focus();
+      }
     });
+    // clicking outside the team grid closes the open bio
+    document.addEventListener("click", function (e) { if (openId && !teamGrid.contains(e.target)) showBio(null); });
   }
 
   // Addresses are assembled here rather than written in the page, to keep them away from scrapers.
