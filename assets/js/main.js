@@ -304,6 +304,44 @@
     img.onload = function () { var av = li.querySelector(".avatar"); av.textContent = ""; av.appendChild(img); };
     img.src = src;
   });
+  // Bios: each name is a toggle; the chosen bio opens in one full-width panel under the grid.
+  var bioPanel = document.getElementById("bio-panel");
+  if (bioPanel) {
+    var toggles = document.querySelectorAll(".bio-toggle");
+    var openId = null;
+    function showBio(id) {
+      openId = id;
+      toggles.forEach(function (b) {
+        var on = b.getAttribute("aria-controls") === "bio-" + id;
+        b.setAttribute("aria-expanded", on ? "true" : "false");
+        b.closest(".member").classList.toggle("open", on);
+      });
+      if (id) bioPanel.querySelectorAll(".bio").forEach(function (a) { a.hidden = a.getAttribute("data-for") !== id; });
+      bioPanel.classList.toggle("open", !!id);
+      if (id) {
+        var r = bioPanel.getBoundingClientRect();
+        if (r.top > window.innerHeight - 120) setTimeout(function () { bioPanel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }); }, 60);
+      }
+    }
+    toggles.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("aria-controls").replace("bio-", "");
+        showBio(openId === id ? null : id);
+      });
+    });
+    bioPanel.querySelectorAll(".bio-close").forEach(function (c) {
+      c.addEventListener("click", function () {
+        var id = openId; showBio(null);
+        var t = document.querySelector('.bio-toggle[aria-controls="bio-' + id + '"]'); if (t) t.focus();
+      });
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openId) showBio(null); });
+    // keep the closing animation from cutting the text: hide the article only after the panel has folded
+    bioPanel.addEventListener("transitionend", function (e) {
+      if (e.target === bioPanel && !openId) bioPanel.querySelectorAll(".bio").forEach(function (a) { a.hidden = true; });
+    });
+  }
+
   // Addresses are assembled here rather than written in the page, to keep them away from scrapers.
   document.querySelectorAll("a.mail").forEach(function (a) {
     var addr = a.getAttribute("data-user") + "@" + a.getAttribute("data-domain");
@@ -424,12 +462,12 @@
     g.ctx.fillStyle = "#f6f1e9"; g.ctx.fillRect(0, 0, g.w, g.h);
     var order = d.cells.slice();
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
-    var dur = 5000, start = null, drawn = 0, pre = 0, dead = 0;
+    var dur = 2500, start = null, drawn = 0, pre = 0, dead = 0; // the map fills in 2.5 s
     intro = { demo: false, raf: 0 };
     setCounts(0, 0);
     // the panel's 100 dots arrive in their own random order, in step with the squares
     panelHold(true); setPanel("Whole fire", 0, 0);
-    panelFadeIn(360); // the numbers arrive alongside the dots, spread across the fill
+    panelFadeIn(180); // the numbers arrive alongside the dots, spread across the fill
     var killedDots = 71, rank = [];
     for (var r = 0; r < 100; r++) { rank.push(r); dots[r].classList.toggle("d", r < killedDots); }
     for (var q = 99; q > 0; q--) { var s2 = Math.floor(Math.random() * (q + 1)); var tq = rank[q]; rank[q] = rank[s2]; rank[s2] = tq; }
