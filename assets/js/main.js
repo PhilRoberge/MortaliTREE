@@ -444,7 +444,7 @@
 
   function demoSlider() {
     // Right edge -> far left (revealing MTBS) -> a beat -> back to the middle, each leg speed-ramped
-    var keys = [[100, 0], [100, 150], [0, 1250], [0, 1500], [REST, 2300]], t0 = null;
+    var keys = [[100, 0], [100, 80], [0, 780], [0, 940], [REST, 1440]], t0 = null;
     intro = { demo: true, raf: 0 };
     swipe.classList.add("demo");
     function step(ts) {
@@ -485,12 +485,12 @@
     g.ctx.fillStyle = "#f6f1e9"; g.ctx.fillRect(0, 0, g.w, g.h);
     var order = d.cells.slice();
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
-    var dur = 2500, start = null, drawn = 0, pre = 0, dead = 0; // the map fills in 2.5 s
+    var dur = 1500, start = null, drawn = 0, pre = 0, dead = 0; // the map fills in 1.5 s
     intro = { demo: false, raf: 0 };
     setCounts(0, 0);
     // the panel's 100 dots arrive in their own random order, in step with the squares
     panelHold(true); setPanel("Whole fire", 0, 0);
-    panelFadeIn(180); // the numbers arrive alongside the dots, spread across the fill
+    panelFadeIn(110); // the numbers arrive alongside the dots, spread across the fill
     var killedDots = 71, rank = [];
     for (var r = 0; r < 100; r++) { rank.push(r); dots[r].classList.toggle("d", r < killedDots); }
     for (var q = 99; q > 0; q--) { var s2 = Math.floor(Math.random() * (q + 1)); var tq = rank[q]; rank[q] = rank[s2]; rank[s2] = tq; }
@@ -509,7 +509,7 @@
       else {
         intro = null; swipe.classList.remove("counting"); setCounts(912116, 649455);
         panelHold(false); resetPanel(); exDraw();
-        setTimeout(function () { if (!intro && !swipe.classList.contains("touched")) demoSlider(); }, 300);
+        setTimeout(function () { if (!intro && !swipe.classList.contains("touched")) demoSlider(); }, 150);
       }
     }
     intro.raf = requestAnimationFrame(frame);

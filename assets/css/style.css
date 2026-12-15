@@ -99,7 +99,8 @@ p { margin: 0 0 1em; }
 
 /* Bands */
 .band { padding: 80px 0; border-top: 1px solid var(--rule); }
-#problem { background: var(--paper-2); }
+#scale { background: var(--paper-2); }
+#problem { background: var(--paper); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin: 8px 0 40px; }
 .stats p { margin: 0; font-size: 0.98rem; line-height: 1.4; color: var(--muted); border-top: 3px solid var(--ink); padding-top: 12px; }
 .stats strong { display: block; font-family: var(--serif); font-size: 1.9rem; line-height: 1.1; color: var(--ink); margin-bottom: 6px; }
@@ -200,7 +201,7 @@ p { margin: 0 0 1em; }
 .numbers .fine { margin: 8px 0 0; font-size: 0.76rem; }
 
 /* Bars */
-.bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; margin-top: 64px; align-items: start; }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; margin-top: 36px; align-items: start; }
 .bars-fig { margin: 0; }
 .hist-fig { margin: 0; }
 .hist-fig figcaption p { color: var(--muted); margin: 4px 0 16px; }
