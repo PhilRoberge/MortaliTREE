@@ -411,7 +411,7 @@
   var replay = document.getElementById("replay"), hint = document.getElementById("swipe-hint");
   var REST = 50;
   var cellPanel = document.querySelector(".cell-panel");
-  [].forEach.call(cellPanel.querySelectorAll(".waffle-key, .cell-note, .numbers h3, .stat-list > div, .numbers .fine"), function (el, i) {
+  [].forEach.call(cellPanel.querySelectorAll(".waffle-key, .numbers h3, .stat-list > div, .numbers .fine"), function (el, i) {
     el.classList.add("fade"); el.style.setProperty("--i", i);
   });
   // Fade the key, note and numbers in one after another; `step` is the gap between them
