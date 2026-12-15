@@ -391,9 +391,9 @@
     [
       [".hero-title > *, .hero-intro > *", 110],
       [".band .wrap > h2, .band .wrap > .lede", 90],
-      ["#problem .stats > p", 90], ["#problem .prose > p", 90], ["#problem table.compare", 0],
+      [".problem-top > h2", 0], [".pstats > p", 70], ["#problem .prose > p", 90], ["#problem table.compare", 0],
       ["#tile-fig", 0], ["#how .steps > li", 120], ["#scale .ladder > li", 120],
-      [".stakes-list > li", 110], ["#impact .impact-col", 140], ["#team .member", 90],
+      ["#impact .impact-col", 140], ["#team .member", 90],
       [".bench > figure", 140], ["#sources .wrap > *:not(h2)", 0]
     ].forEach(function (g) {
       var seen = new Map();
@@ -435,6 +435,23 @@
     panelHold(false); panelFadeIn(40); resetPanel();
     setSwipe(REST); setCounts(912116, 649455); exDraw(); replay.hidden = false;
   }
+  // The headline tally counts up on its own whenever it comes on screen, so it never sits at zero while the map is still below the fold
+  var tallyRun = null;
+  function tallyCount() {
+    if (reduceMotion) { setCounts(912116, 649455); return; }
+    var now = performance.now();
+    if (tallyRun && now - tallyRun.t0 < 400) return; // already counting
+    if (tallyRun) cancelAnimationFrame(tallyRun.raf);
+    tallyRun = { t0: now, raf: 0 };
+    var run = tallyRun, D = 1400;
+    (function f(ts) {
+      var p = Math.min(1, (ts - run.t0) / D), e = 0.5 - Math.cos(Math.PI * p) / 2;
+      setCounts(Math.round(912116 * e), Math.round(649455 * e));
+      if (p < 1 && tallyRun === run) run.raf = requestAnimationFrame(f);
+    })(now);
+  }
+  if (canReveal) onEnterLeave(document.querySelector(".tally"), 0.5, tallyCount, function () {});
+  else setCounts(912116, 649455);
   function stopDemo() {
     if (intro && intro.demo) { cancelAnimationFrame(intro.raf); intro = null; exDraw(); replay.hidden = false; }
     swipe.classList.add("touched");
@@ -467,7 +484,7 @@
     hover = null; tip.hidden = true;
     swipe.classList.remove("demo"); swipe.classList.add("counting"); setSwipe(100);
     var g = fitCanvas(exCanvas); g.ctx.fillStyle = "#f6f1e9"; g.ctx.fillRect(0, 0, g.w, g.h);
-    panelHold(true); setPanel("Whole fire", 0, 0); setCounts(0, 0);
+    panelHold(true); setPanel("Whole fire", 0, 0);
     document.querySelectorAll(".stat-list .pick").forEach(function (p) { p.classList.remove("on"); });
   }
 
@@ -487,7 +504,7 @@
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
     var dur = 1500, start = null, drawn = 0, pre = 0, dead = 0; // the map fills in 1.5 s
     intro = { demo: false, raf: 0 };
-    setCounts(0, 0);
+    tallyCount();
     // the panel's 100 dots arrive in their own random order, in step with the squares
     panelHold(true); setPanel("Whole fire", 0, 0);
     panelFadeIn(110); // the numbers arrive alongside the dots, spread across the fill
@@ -502,7 +519,6 @@
       var p = Math.min(1, (ts - start) / dur), eased = 0.5 - Math.cos(Math.PI * p) / 2;
       var upto = Math.round(eased * order.length);
       for (; drawn < upto; drawn++) { var c = order[drawn]; drawCell(g.ctx, g.u, c); pre += c.pre; dead += c.dead; }
-      setCounts(pre, dead);
       panel.dead.textContent = fmt(dead); panel.pre.textContent = fmt(pre);
       for (var want = Math.round(eased * 100); dotsOn < want; dotsOn++) dots[rank[dotsOn]].classList.add("on");
       if (p < 1) intro.raf = requestAnimationFrame(frame);

@@ -454,6 +454,13 @@ p { margin: 0 0 1em; }
   .progress-fill, .waffle i { transition: none; }
 }
 
+/* The problem, up top: the question and its numbers, right under the title */
+.problem-top { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.problem-top h2 { margin: 0 0 18px; font-size: clamp(1.5rem, 2.6vw, 2.1rem); max-width: 30em; }
+.pstats { margin: 0; gap: 20px 28px; }
+.pstats p { font-size: 0.88rem; border-top-width: 2px; padding-top: 10px; }
+.pstats strong { font-size: clamp(1.35rem, 2.1vw, 1.7rem); margin-bottom: 4px; }
+.problem-top + .castle { margin-top: 28px; }
 /* Why it matters: four numbers right under the title, above the map */
 .stakes { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .stakes-kicker, .impact-kicker { margin: 0 0 8px; font-size: 0.78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--vermilion); }
