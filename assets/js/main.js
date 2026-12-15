@@ -228,8 +228,6 @@
     return set;
   }
   var setSwipe = makeSwipe(swipe, document.getElementById("swipe-range"), document.querySelector("#swipe-line span"));
-  var ba = document.getElementById("ba");
-  makeSwipe(ba, ba.querySelector("input"), ba);
 
   /* ---------- Context map: grid, roads and contours, with leader lines to the tile ---------- */
   var TILE = { x: 18, y: 29, w: 2, h: 2 }; // the magnified 1.2 km tile, in 600 m cell units
@@ -282,11 +280,11 @@
     fetch("data/how_patch.json").then(function (r) { return r.json(); }).then(function (P) {
       if (dots22) {
         var frag = document.createDocumentFragment();
+        /* every tree is drawn green; the ones that died get a red twin on top that cross-dissolves in, all in sync */
         P.dots.forEach(function (d) {
-          var c = svgEl("circle", { cx: d[0], cy: d[1], r: Math.max(2.6, d[2]) });
-          if (d[3]) c.setAttribute("class", "r");
-          c.style.setProperty("--d", (Math.random() * 0.7).toFixed(2) + "s");
-          frag.appendChild(c);
+          var at = { cx: d[0], cy: d[1], r: Math.max(2.6, d[2]) };
+          frag.appendChild(svgEl("circle", at));
+          if (d[3]) { at["class"] = "r"; frag.appendChild(svgEl("circle", at)); }
         });
         dots22.appendChild(frag);
       }
@@ -295,7 +293,6 @@
         P.cells.forEach(function (row, i) {
           row.forEach(function (col, j) {
             var rc = svgEl("rect", { x: (j * w).toFixed(2), y: (i * w).toFixed(2), width: w.toFixed(2), height: w.toFixed(2), fill: col });
-            rc.style.setProperty("--d", ((i + j) * 0.06).toFixed(2) + "s");
             cellsSvg.appendChild(rc);
           });
         });

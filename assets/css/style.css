@@ -269,7 +269,7 @@ p { margin: 0 0 1em; }
 .steps .g { color: var(--live-bright); font-weight: 700; }
 .steps .r { color: var(--dead-bright); font-weight: 700; }
 
-.ba { position: relative; overflow: hidden; --pos: 50%; touch-action: pan-y; cursor: ew-resize; }
+.ba { position: relative; overflow: hidden; --pos: 0%; }
 .ba img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ba .ba-after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--pos)); }
 .ba .ba-after img, .ba .ba-after svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -279,24 +279,22 @@ p { margin: 0 0 1em; }
 .dots circle { fill: var(--dot-live); }
 .dots circle.r { fill: var(--dot-dead); }
 .rv-on .dots circle { opacity: 0; }
-.rv-on .dots.play circle { animation: dot-in 0.45s ease-out var(--d) forwards; }
-.rv-on .dots.play circle.r { animation: dot-die 2.6s ease-in-out var(--d) forwards; }
+.rv-on .dots.play circle { animation: dot-in 0.6s ease-out 0.1s forwards; }
+.rv-on .dots.play circle.r { animation: dot-die 3.2s ease-in-out 0.1s forwards; }
 @keyframes dot-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dot-die {
-  0% { opacity: 0; fill: var(--dot-live); }
-  17% { opacity: 1; fill: var(--dot-live); }
-  36% { fill: var(--dot-live); }
-  46% { fill: var(--dot-dead); }
-  56% { fill: var(--dot-live); }
-  68% { fill: var(--dot-dead); }
-  78% { fill: var(--dot-live); }
-  100% { opacity: 1; fill: var(--dot-dead); }
+  0%, 30% { opacity: 0; }
+  42% { opacity: 1; }
+  52% { opacity: 0; }
+  64% { opacity: 1; }
+  74% { opacity: 0; }
+  100% { opacity: 1; }
 }
 /* step 3: the squares fill in, hold, then clear to show the trees beneath */
 .gridfig { position: relative; overflow: hidden; }
 .gridfig img, .gridfig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cells rect { stroke: #fff; stroke-opacity: 0.45; stroke-width: 1.2; opacity: 0.82; }
-.rv-on .cells rect { opacity: 0; animation: cell-cycle 7s ease-in-out var(--d) infinite; animation-play-state: paused; }
+.rv-on .cells rect { opacity: 0; animation: cell-cycle 7s ease-in-out infinite; animation-play-state: paused; }
 .rv-on .cells.play rect { animation-play-state: running; }
 @keyframes cell-cycle { 0%, 8% { opacity: 0; } 26%, 58% { opacity: 0.82; } 76%, 100% { opacity: 0; } }
 .ba-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
