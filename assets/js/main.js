@@ -276,6 +276,47 @@
     });
   }
 
+  /* ---------- How it works: animated dots (step 2) and squares (step 3) ---------- */
+  var dots22 = document.getElementById("dots22"), cellsSvg = document.getElementById("cells");
+  if (dots22 || cellsSvg) {
+    fetch("data/how_patch.json").then(function (r) { return r.json(); }).then(function (P) {
+      if (dots22) {
+        var frag = document.createDocumentFragment();
+        P.dots.forEach(function (d) {
+          var c = svgEl("circle", { cx: d[0], cy: d[1], r: Math.max(2.6, d[2]) });
+          if (d[3]) c.setAttribute("class", "r");
+          c.style.setProperty("--d", (Math.random() * 0.7).toFixed(2) + "s");
+          frag.appendChild(c);
+        });
+        dots22.appendChild(frag);
+      }
+      if (cellsSvg) {
+        var n = P.cells.length, w = P.size / n;
+        P.cells.forEach(function (row, i) {
+          row.forEach(function (col, j) {
+            var rc = svgEl("rect", { x: (j * w).toFixed(2), y: (i * w).toFixed(2), width: w.toFixed(2), height: w.toFixed(2), fill: col });
+            rc.style.setProperty("--d", ((i + j) * 0.06).toFixed(2) + "s");
+            cellsSvg.appendChild(rc);
+          });
+        });
+      }
+      if ("IntersectionObserver" in window && !reduceMotion) {
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            var svg = e.target.querySelector("svg");
+            if (e.isIntersecting) svg.classList.add("play");
+            else if (svg.id === "dots22") svg.classList.remove("play");
+            else svg.classList.remove("play");
+          });
+        }, { threshold: 0.35 });
+        if (dots22) io.observe(dots22.closest(".ba"));
+        if (cellsSvg) io.observe(cellsSvg.parentNode);
+      } else {
+        [dots22, cellsSvg].forEach(function (el) { if (el) el.classList.add("play"); });
+      }
+    });
+  }
+
   /* ---------- California progress ---------- */
   var ca = CFG.california2020;
   var prog = document.getElementById("ca-progress");

@@ -262,7 +262,7 @@ p { margin: 0 0 1em; }
 #context-map .tile-box { fill: rgba(19, 37, 27, 0.55); stroke: #fff; stroke-width: 0.3; }
 .steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
 .steps li { counter-increment: step; }
-.steps li > img, .steps .ba { width: 100%; aspect-ratio: 1; border-radius: 2px; margin-bottom: 16px; }
+.steps li > img, .steps .ba, .steps .gridfig { width: 100%; aspect-ratio: 1; border-radius: 2px; margin-bottom: 16px; }
 .steps h3 { display: flex; align-items: baseline; gap: 10px; font-size: 1.3rem; margin-bottom: 6px; }
 .steps h3::before { content: counter(step); font-size: 2rem; color: var(--dead-bright); font-weight: 700; line-height: 1; }
 .steps p { font-size: 0.98rem; margin: 0; }
@@ -271,7 +271,34 @@ p { margin: 0 0 1em; }
 
 .ba { position: relative; overflow: hidden; --pos: 50%; touch-action: pan-y; cursor: ew-resize; }
 .ba img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ba .ba-after { clip-path: inset(0 0 0 var(--pos)); }
+.ba .ba-after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--pos)); }
+.ba .ba-after img, .ba .ba-after svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* step 2: every tree appears green, then the ones that died flicker softly and turn red */
+:root { --dot-live: #05f462; --dot-dead: #e0140e; }
+.cb { --dot-live: #1981da; }
+.dots circle { fill: var(--dot-live); }
+.dots circle.r { fill: var(--dot-dead); }
+.rv-on .dots circle { opacity: 0; }
+.rv-on .dots.play circle { animation: dot-in 0.45s ease-out var(--d) forwards; }
+.rv-on .dots.play circle.r { animation: dot-die 2.6s ease-in-out var(--d) forwards; }
+@keyframes dot-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dot-die {
+  0% { opacity: 0; fill: var(--dot-live); }
+  17% { opacity: 1; fill: var(--dot-live); }
+  36% { fill: var(--dot-live); }
+  46% { fill: var(--dot-dead); }
+  56% { fill: var(--dot-live); }
+  68% { fill: var(--dot-dead); }
+  78% { fill: var(--dot-live); }
+  100% { opacity: 1; fill: var(--dot-dead); }
+}
+/* step 3: the squares fill in, hold, then clear to show the trees beneath */
+.gridfig { position: relative; overflow: hidden; }
+.gridfig img, .gridfig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cells rect { stroke: #fff; stroke-opacity: 0.45; stroke-width: 1.2; opacity: 0.82; }
+.rv-on .cells rect { opacity: 0; animation: cell-cycle 7s ease-in-out var(--d) infinite; animation-play-state: paused; }
+.rv-on .cells.play rect { animation-play-state: running; }
+@keyframes cell-cycle { 0%, 8% { opacity: 0; } 26%, 58% { opacity: 0.82; } 76%, 100% { opacity: 0; } }
 .ba-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
 .ba-line::after { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; box-shadow: 0 1px 6px #0006; }
 .ba-tag { position: absolute; bottom: 8px; font-size: 0.75rem; font-weight: 700; background: #000a; color: #fff; padding: 2px 7px; border-radius: 3px; pointer-events: none; }
@@ -459,7 +486,7 @@ p { margin: 0 0 1em; }
   .tile-shot { display: flex; flex-direction: column-reverse; }
   .tile-shot .tile-cap { margin: 0 0 12px; }
   .steps { grid-template-columns: 1fr; gap: 40px; }
-  .steps li > img, .steps .ba { max-width: 360px; }
+  .steps li > img, .steps .ba, .steps .gridfig { max-width: 360px; }
   .ladder { grid-template-columns: 1fr; gap: 36px; }
   .ladder-img { height: 180px; }
   .stage::after { display: none; }
@@ -477,6 +504,8 @@ p { margin: 0 0 1em; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .stage-fill, .waffle i { transition: none; }
+  .rv-on .dots circle, .rv-on .cells rect { animation: none !important; opacity: 1; }
+  .rv-on .cells rect { opacity: 0.82; }
 }
 
 /* The question sits with the standfirst; the numbers follow the map */
@@ -550,11 +579,11 @@ p { margin: 0 0 1em; }
 
 /* The white-line map draws itself: grid, contours and roads trace in, then the tile box and leader lines appear */
 .rv-on #tile-fig #context-map path:not(.track) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-.rv-on #tile-fig.in #context-map path:not(.track) { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s cubic-bezier(0.55, 0, 0.25, 1) 0.35s; }
-.rv-on #tile-fig.in #context-map path.grid { transition-duration: 2.8s; transition-delay: 0.5s; }
+.rv-on #tile-fig.in #context-map path:not(.track) { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(0.55, 0, 0.25, 1) 0.05s; }
+.rv-on #tile-fig.in #context-map path.grid { transition-duration: 1.3s; transition-delay: 0.1s; }
 .rv-on #tile-fig #context-map .track, .rv-on #tile-fig .tile-box, .rv-on #tile-fig .leaders { opacity: 0; }
-.rv-on #tile-fig.in #context-map .track { opacity: 0.38; transition: opacity 1s ease 1.2s; }
-.rv-on #tile-fig.in .tile-box, .rv-on #tile-fig.in .leaders { opacity: 1; transition: opacity 0.6s ease 2.6s; }
+.rv-on #tile-fig.in #context-map .track { opacity: 0.38; transition: opacity 0.6s ease 0.4s; }
+.rv-on #tile-fig.in .tile-box, .rv-on #tile-fig.in .leaders { opacity: 1; transition: opacity 0.3s ease 0.15s; }
 
 /* Castle panel: the 100 dots arrive one by one with the map, then the key, note and numbers fade in */
 .waffle.building i { opacity: 0; transform: scale(0.2); }
