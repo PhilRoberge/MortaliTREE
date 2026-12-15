@@ -124,7 +124,7 @@
     if (intro && !intro.demo && swipe.classList.contains("counting") && !intro.raf) { skipPlay = true; finishIntro(); }
   }
   var panel = {
-    where: document.getElementById("cell-where"), dead: document.getElementById("cell-dead"),
+    where: document.getElementById("cell-where"), dead: document.getElementById("cell-dead"), pct: document.getElementById("cell-pct"),
     pre: document.getElementById("cell-pre"), waffle: document.getElementById("waffle")
   };
   for (var w = 0; w < 100; w++) panel.waffle.appendChild(document.createElement("i"));
@@ -134,6 +134,7 @@
     panel.where.textContent = where;
     panel.dead.textContent = fmt(dead); panel.pre.textContent = fmt(pre);
     var k = pre ? Math.round(100 * dead / pre) : 0;
+    panel.pct.textContent = k + "%";
     for (var i = 0; i < 100; i++) dots[i].classList.toggle("d", i < k);
     panel.waffle.setAttribute("aria-label", k + " of every 100 trees killed");
   }
@@ -407,7 +408,6 @@
   }
 
   /* ---------- Opening: the map pixelates in, the counters climb, then the divider shows itself off ---------- */
-  var elPre = document.getElementById("count-pre"), elDead = document.getElementById("count-dead"), elPct = document.getElementById("count-pct");
   var replay = document.getElementById("replay"), hint = document.getElementById("swipe-hint");
   var REST = 50;
   var cellPanel = document.querySelector(".cell-panel");
@@ -425,33 +425,13 @@
     panel.waffle.classList.toggle("building", on);
     if (on) for (var i = 0; i < 100; i++) dots[i].classList.remove("on");
   }
-  function setCounts(pre, dead) {
-    elPre.textContent = fmt(pre); elDead.textContent = fmt(dead);
-    elPct.textContent = (pre ? Math.round(100 * dead / pre) : 0) + "%";
-  }
+  function setCounts() {} // the tally now lives in the panel and is driven by setPanel
   function finishIntro() {
     if (!intro) return;
     cancelAnimationFrame(intro.raf); intro = null; swipe.classList.remove("counting");
     panelHold(false); panelFadeIn(40); resetPanel();
     setSwipe(REST); setCounts(912116, 649455); exDraw(); replay.hidden = false;
   }
-  // The headline tally counts up on its own whenever it comes on screen, so it never sits at zero while the map is still below the fold
-  var tallyRun = null;
-  function tallyCount() {
-    if (reduceMotion) { setCounts(912116, 649455); return; }
-    var now = performance.now();
-    if (tallyRun && now - tallyRun.t0 < 400) return; // already counting
-    if (tallyRun) cancelAnimationFrame(tallyRun.raf);
-    tallyRun = { t0: now, raf: 0 };
-    var run = tallyRun, D = 1400;
-    (function f(ts) {
-      var p = Math.min(1, (ts - run.t0) / D), e = 0.5 - Math.cos(Math.PI * p) / 2;
-      setCounts(Math.round(912116 * e), Math.round(649455 * e));
-      if (p < 1 && tallyRun === run) run.raf = requestAnimationFrame(f);
-    })(now);
-  }
-  if (canReveal) onEnterLeave(document.querySelector(".tally"), 0.5, tallyCount, function () {});
-  else setCounts(912116, 649455);
   function stopDemo() {
     if (intro && intro.demo) { cancelAnimationFrame(intro.raf); intro = null; exDraw(); replay.hidden = false; }
     swipe.classList.add("touched");
@@ -504,7 +484,6 @@
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
     var dur = 1500, start = null, drawn = 0, pre = 0, dead = 0; // the map fills in 1.5 s
     intro = { demo: false, raf: 0 };
-    tallyCount();
     // the panel's 100 dots arrive in their own random order, in step with the squares
     panelHold(true); setPanel("Whole fire", 0, 0);
     panelFadeIn(110); // the numbers arrive alongside the dots, spread across the fill
@@ -519,7 +498,7 @@
       var p = Math.min(1, (ts - start) / dur), eased = 0.5 - Math.cos(Math.PI * p) / 2;
       var upto = Math.round(eased * order.length);
       for (; drawn < upto; drawn++) { var c = order[drawn]; drawCell(g.ctx, g.u, c); pre += c.pre; dead += c.dead; }
-      panel.dead.textContent = fmt(dead); panel.pre.textContent = fmt(pre);
+      panel.dead.textContent = fmt(dead); panel.pre.textContent = fmt(pre); panel.pct.textContent = (pre ? Math.round(100 * dead / pre) : 0) + "%";
       for (var want = Math.round(eased * 100); dotsOn < want; dotsOn++) dots[rank[dotsOn]].classList.add("on");
       if (p < 1) intro.raf = requestAnimationFrame(frame);
       else {
