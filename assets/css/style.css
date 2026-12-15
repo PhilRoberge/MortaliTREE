@@ -65,7 +65,7 @@ p { margin: 0 0 1em; }
 .embedded .site-nav { display: none; }
 
 /* Hero */
-.hero { padding: 26px 0 48px; border-top: 6px solid var(--vermilion); }
+.hero { padding: 26px 0 40px; border-top: 6px solid var(--vermilion); }
 .embedded .hero { border-top: 0; }
 /* One stacked column: title | tagline, team line, then the question and its text */
 .hero-head { padding-bottom: 4px; }
@@ -102,9 +102,9 @@ p { margin: 0 0 1em; }
 .replay[hidden] { display: inline-block; visibility: hidden; }
 
 /* Bands */
-.band { padding: 80px 0; border-top: 1px solid var(--rule); }
-#scale { background: var(--paper-2); }
-#problem { background: var(--paper); }
+.band { padding: 64px 0; border-top: 1px solid var(--rule); }
+#scale { background: var(--paper); padding-top: 44px; }
+#problem { background: var(--paper-2); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin: 8px 0 40px; }
 .stats p { margin: 0; font-size: 0.98rem; line-height: 1.4; color: var(--muted); border-top: 3px solid var(--ink); padding-top: 12px; }
 .stats strong { display: block; font-family: var(--serif); font-size: 1.9rem; line-height: 1.1; color: var(--ink); margin-bottom: 6px; }
@@ -279,7 +279,7 @@ p { margin: 0 0 1em; }
 .ba:has(input:focus-visible) { outline: 3px solid var(--live-bright); outline-offset: 3px; }
 
 /* Scale ladder */
-.ladder { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 32px; position: relative; }
+.ladder { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 32px; position: relative; }
 .ladder li { position: relative; padding-top: 0; display: flex; flex-direction: column; }
 .ladder-img { height: 210px; display: flex; align-items: flex-end; justify-content: flex-start; margin-bottom: 18px; }
 .ladder-img img { max-height: 100%; width: auto; max-width: 100%; }
@@ -292,6 +292,7 @@ p { margin: 0 0 1em; }
 .ladder li.now .stage::after, .ladder li.next .stage::after { border-top-style: dotted; }
 .ladder-type { align-items: flex-end; }
 .ladder-type p { margin: 0; font-size: 0.95rem; line-height: 1.4; color: var(--muted); max-width: 15em; }
+.ladder-type .plane { display: block; width: 34px; height: 34px; fill: var(--vermilion); margin-bottom: 10px; transform: rotate(45deg); }
 .ladder-type b { display: block; font: 700 clamp(2.4rem, 4vw, 3.4rem)/1 var(--serif); color: var(--vermilion); margin-bottom: 8px; }
 .ladder li.later .stage::after { display: none; }
 .ladder h3 { margin-bottom: 6px; }
@@ -485,9 +486,11 @@ p { margin: 0 0 1em; }
 .stakes + .castle { margin-top: 20px; }
 
 /* Impact band: what is new, who it is for, how it scales */
-#impact { background: var(--paper-2); }
+#impact { background: var(--paper); }
 .impact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; margin-top: 28px; align-items: start; }
 .impact .who { grid-template-columns: 1fr 1fr; gap: 22px 32px; }
+.impact .who > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.impact .who > div:last-child:nth-child(odd) dd { max-width: 44em; }
 .impact-col { border-top: 3px solid var(--ink); padding-top: 14px; }
 .impact-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; font-size: 0.95rem; line-height: 1.5; color: var(--muted); }
 .impact-points b, .who dt, .scale-steps b { color: var(--ink); }
