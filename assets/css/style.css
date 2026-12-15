@@ -103,7 +103,7 @@ p { margin: 0 0 1em; }
 
 /* Bands */
 .band { padding: 64px 0; border-top: 1px solid var(--rule); }
-#scale { background: var(--paper); padding-top: 44px; }
+#scale { background: var(--paper); }
 #problem { background: var(--paper-2); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin: 8px 0 40px; }
 .stats p { margin: 0; font-size: 0.98rem; line-height: 1.4; color: var(--muted); border-top: 3px solid var(--ink); padding-top: 12px; }
@@ -530,7 +530,7 @@ p { margin: 0 0 1em; }
 .stakes + .castle { margin-top: 20px; }
 
 /* Impact band: what is new, who it is for, how it scales */
-#impact { background: var(--paper); }
+#impact { background: var(--paper-2); }
 .impact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; margin-top: 28px; align-items: start; }
 .impact .who:not(.new) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, auto); grid-auto-flow: column; gap: 0 32px; }
 .impact .who:not(.new) > div { margin-bottom: 22px; }
