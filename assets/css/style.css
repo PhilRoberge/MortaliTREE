@@ -304,6 +304,7 @@ p { margin: 0 0 1em; }
 .ladder-type .plane .tree.back { stroke-opacity: .5; stroke-width: .8; }
 .ladder-type .plane .tree.dead { fill: var(--vermilion); fill-opacity: .55; }
 .ladder-type .plane .port { fill: var(--vermilion); }
+.ladder-type .plane .win { stroke-width: 1; fill: var(--paper); }
 .ladder-type .plane .ground { stroke-width: 1.2; }
 .ladder-type b { display: block; font: 700 clamp(2rem, 2.8vw, 2.5rem)/1.02 var(--serif); color: var(--vermilion); margin-bottom: 8px; }
 .ladder li.later .stage::after { display: none; }
