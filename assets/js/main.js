@@ -393,7 +393,7 @@
       [".band .wrap > h2, .band .wrap > .lede", 90],
       ["#problem .stats > p", 90], ["#problem .prose > p", 90], ["#problem table.compare", 0],
       ["#tile-fig", 0], ["#how .steps > li", 120], ["#scale .ladder > li", 120],
-      ["#uses .uses > div", 90], ["#uses .pathway", 0], ["#team .member", 90],
+      [".stakes-list > li", 110], ["#impact .impact-col", 140], ["#team .member", 90],
       [".bench > figure", 140], ["#sources .wrap > *:not(h2)", 0]
     ].forEach(function (g) {
       var seen = new Map();
@@ -534,13 +534,13 @@
     var shown = new Map(), armed = true;
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
-        if (e.isIntersecting && e.intersectionRatio >= 0.2) shown.set(e.target, true);
+        if (e.isIntersecting && e.intersectionRatio >= 0.1) shown.set(e.target, true);
         else if (!e.isIntersecting) shown.set(e.target, false);
       });
       var any = shown.get(swipe) || shown.get(cellPanel);
       if (any && armed) { armed = false; if (skipPlay) skipPlay = false; else countIn(); }
       else if (!armed && shown.get(swipe) === false && shown.get(cellPanel) === false) { armed = true; skipPlay = false; blankCastle(); }
-    }, { threshold: [0, 0.2] });
+    }, { threshold: [0, 0.1] });
     io.observe(swipe); io.observe(cellPanel);
   }).catch(function () { setCounts(912116, 649455); });
 
