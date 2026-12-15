@@ -488,9 +488,11 @@ p { margin: 0 0 1em; }
 /* Impact band: what is new, who it is for, how it scales */
 #impact { background: var(--paper); }
 .impact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; margin-top: 28px; align-items: start; }
-.impact .who { grid-template-columns: 1fr 1fr; gap: 22px 32px; }
-.impact .who > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.impact .who > div:last-child:nth-child(odd) dd { max-width: 44em; }
+.impact .who { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, auto); grid-auto-flow: column; gap: 0 32px; }
+.impact .who > div { margin-bottom: 22px; }
+.impact .who > div:nth-child(-n+3) { grid-row: span 2; }
+.impact .who > div:nth-child(n+4) { grid-row: span 3; }
+.impact .who > div:nth-child(3), .impact .who > div:nth-child(5) { margin-bottom: 0; }
 .impact-col { border-top: 3px solid var(--ink); padding-top: 14px; }
 .impact-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; font-size: 0.95rem; line-height: 1.5; color: var(--muted); }
 .impact-points b, .who dt, .scale-steps b { color: var(--ink); }
@@ -512,7 +514,8 @@ p { margin: 0 0 1em; }
 }
 @media (max-width: 720px) {
   .stakes-list { gap: 18px 16px; }
-  .impact .who { grid-template-columns: 1fr; }
+  .impact .who { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+  .impact .who > div { grid-row: auto !important; margin-bottom: 18px !important; }
 }
 
 /* ---------- Scroll reveals (classes added by main.js; nothing is hidden without it) ---------- */
