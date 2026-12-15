@@ -279,19 +279,20 @@
   /* ---------- California progress ---------- */
   var ca = CFG.california2020;
   var prog = document.getElementById("ca-progress");
-  if (ca && prog) {
-    var pct = 100 * ca.firesDone / ca.firesTotal;
-    prog.querySelector(".progress-text").textContent =
-      ca.firesDone + " of " + ca.firesTotal + " fires complete, " + (ca.treesCounted / 1e6).toFixed(1) +
-      " million trees counted (" + ca.asOf + ").";
-    var fill = prog.querySelector(".progress-fill");
-    var show = function () { fill.style.width = pct + "%"; };
+  var fill = document.getElementById("ca-fill");
+  if (ca && prog && fill) {
+    var frac = ca.firesDone / ca.firesTotal;
+    prog.textContent = ca.firesDone + " of " + ca.firesTotal + " fires complete, " +
+      (ca.treesCounted / 1e6).toFixed(1) + " million trees counted (" + ca.asOf + ").";
+    /* the solid stretch of the line toward the next stage shows the share of fires done */
+    var target = "calc((100% + 16px) * " + frac.toFixed(4) + ")";
+    var show = function () { fill.style.width = target; };
     if ("IntersectionObserver" in window && !reduceMotion) {
       new IntersectionObserver(function (es) {
         var e = es[es.length - 1];
         if (e.isIntersecting && e.intersectionRatio >= 0.4) show();
         else if (!e.isIntersecting) fill.style.width = "0";
-      }, { threshold: [0, 0.4] }).observe(prog);
+      }, { threshold: [0, 0.4] }).observe(fill.parentNode);
     } else show();
   }
 

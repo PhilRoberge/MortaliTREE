@@ -308,13 +308,11 @@ p { margin: 0 0 1em; }
 .ladder-type .plane .win { stroke-width: 1; fill: var(--paper); }
 .ladder-type .plane .ground { stroke-width: 1.2; }
 .ladder-type b { display: block; font: 700 clamp(2rem, 2.8vw, 2.5rem)/1.02 var(--serif); color: var(--vermilion); margin-bottom: 8px; }
-.ladder li.later .stage::after { display: none; }
+.ladder li.later .stage::after { border-top-style: dotted; right: 0; -webkit-mask-image: linear-gradient(to right, #000, transparent); mask-image: linear-gradient(to right, #000, transparent); }
+.stage-fill { position: absolute; top: 7px; left: 16px; width: 0; height: 3px; background: var(--vermilion); z-index: 0; transition: width 1.2s ease-out; }
 .ladder h3 { margin-bottom: 6px; }
 .ladder p:not(.stage) { font-size: 0.98rem; color: var(--muted); }
-.progress { margin-top: 12px; }
-.progress-track { height: 6px; background: var(--rule); border-radius: 0; overflow: hidden; }
-.progress-fill { display: block; height: 100%; width: 0; background: var(--vermilion); border-radius: 0; transition: width 1.2s ease-out; }
-.progress-text { font-size: 0.86rem !important; margin: 8px 0 0; }
+.progress-text { font-size: 0.86rem !important; margin: 6px 0 0; }
 
 /* Uses */
 .uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 48px; margin: 24px 0 0; max-width: 980px; }
@@ -448,7 +446,7 @@ p { margin: 0 0 1em; }
   .cell-panel .waffle { grid-column: 2; grid-row: 1 / span 5; }
   .team { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ladder { grid-template-columns: repeat(2, 1fr); gap: 40px 32px; }
-  .ladder li:nth-child(2) .stage::after { display: none; }
+  .ladder li:nth-child(2) .stage::after, .stage-fill { display: none; }
   .site-nav nav { display: none; }
 }
 @media (max-width: 720px) {
@@ -478,7 +476,7 @@ p { margin: 0 0 1em; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .progress-fill, .waffle i { transition: none; }
+  .stage-fill, .waffle i { transition: none; }
 }
 
 /* The question sits with the standfirst; the numbers follow the map */
