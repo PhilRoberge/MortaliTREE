@@ -73,7 +73,7 @@ p { margin: 0 0 1em; }
 .hero-bar { font-weight: 300; color: var(--rule); transform: translateY(-0.04em); }
 @media (max-width: 720px) { .hero-bar { display: none; } .hero h1 .tagline { flex-basis: 100%; } .hero h1 .wm { font-size: 1.9em; } }
 .hero-intro .standfirst { margin-top: 0; }
-.castle { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.castle { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--rule); }
 .castle .explorer { margin-top: 0; }
 .map-bar { display: flex; align-items: center; gap: 6px 20px; flex-wrap: wrap; margin-bottom: 10px; }
 .map-bar .res-toggle { margin-bottom: 0; flex: none; }
