@@ -25,6 +25,7 @@
       <a href="#how">How it works</a>
       <a href="#impact">Impact</a>
       <a href="#scale">Scaling up</a>
+      <a href="#data">Data</a>
       <a href="#team">Team</a>
     </nav>
     <button class="cb-toggle" type="button" aria-pressed="false" title="Swap red–green pairs for colours that colourblind readers can tell apart"><span class="cb-swatch" aria-hidden="true"></span>Colorblind mode</button>
@@ -274,6 +275,47 @@
           <p>We will take our method to the 151 million hectares of tree cover lost to fire since 2001, never counted as trees.<sup><a href="#s4">4</a></sup></p>
         </li>
       </ol>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section class="band" id="data">
+    <div class="wrap">
+      <h2>Download the data</h2>
+      <p class="lede">Every tree we counted on the 2020 Castle Fire, free to download. Each tree has a location, a crown size, a detection score and its fate two years after the fire.</p>
+      <ul class="downloads">
+        <li>
+          <p class="dl-kicker">Trees · GeoPackage</p>
+          <h3>All 1,209,305 trees</h3>
+          <p>Point layer for QGIS or ArcGIS, in WGS 84. 912,116 trees before the fire, 649,455 killed, plus 297,189 new crowns seen in 2022.</p>
+          <a class="dl-btn" href="data/download/MortaliTREE_Castle_Fire_2020_trees.gpkg.zip" download>Download .gpkg.zip <span>32 MB</span></a>
+        </li>
+        <li>
+          <p class="dl-kicker">Trees · CSV</p>
+          <h3>Same trees, as a table</h3>
+          <p>One row per tree with longitude and latitude, for Python, R or a spreadsheet.</p>
+          <a class="dl-btn" href="data/download/MortaliTREE_Castle_Fire_2020_trees.csv.gz" download>Download .csv.gz <span>16 MB</span></a>
+        </li>
+        <li>
+          <p class="dl-kicker">Summaries · CSV</p>
+          <h3>Per tile and per MTBS class</h3>
+          <p>Counts and mortality for each of the 649 imagery tiles, and for each MTBS burn-severity class.</p>
+          <a class="dl-btn" href="data/download/MortaliTREE_Castle_Fire_2020_tiles.csv" download>Tiles .csv <span>67 KB</span></a>
+          <a class="dl-btn ghost" href="data/download/MortaliTREE_Castle_Fire_2020_mortality_by_MTBS_class.csv" download>MTBS classes .csv <span>1 KB</span></a>
+        </li>
+      </ul>
+      <details class="dl-fields">
+        <summary>What is in each tree record?</summary>
+        <dl>
+          <div><dt>status</dt><dd><b>survived</b> or <b>dead</b>: a tree seen in 2020 imagery and found again, alive or dead, in 2022. <b>new</b>: a crown seen only in 2022.</dd></div>
+          <div><dt>crown_m</dt><dd>Crown diameter in metres.</dd></div>
+          <div><dt>score</dt><dd>Detection confidence from the model, 0 to 1.</dd></div>
+          <div><dt>mtbs_class</dt><dd>MTBS burn severity at the tree: 0 no MTBS value, 1 unburned to low, 2 low, 3 moderate, 4 high, 5 increased greenness.</dd></div>
+          <div><dt>dnbr</dt><dd>MTBS differenced normalized burn ratio at the tree.</dd></div>
+          <div><dt>chip_id</dt><dd>The 1.2 km imagery tile the tree falls in (CSV only).</dd></div>
+        </dl>
+        <p class="dl-note">Imagery: USDA NAIP, flown August 2020 and July 2022.<sup><a href="#s6">6</a></sup> Version 1, October 2026. Please cite MortaliTREE (Roberge et al., 2026) and link to this page.</p>
+      </details>
     </div>
   </section>
 

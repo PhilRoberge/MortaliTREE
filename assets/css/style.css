@@ -617,3 +617,23 @@ p { margin: 0 0 1em; }
 @media (min-width: 1041px) {
   .ladder > li:nth-child(4) .ladder-img img { max-width: none; width: calc(100% + 24px); height: auto; max-height: 100%; object-fit: contain; }
 }
+
+/* DATA DOWNLOADS */
+.downloads { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.downloads li { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 22px 22px 20px; display: flex; flex-direction: column; }
+.downloads h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.25rem; }
+.downloads p { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+.dl-kicker { margin: 0 0 6px !important; font-size: 0.75rem !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--vermilion) !important; }
+.dl-btn { display: inline-flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding: 10px 14px; border-radius: 4px; background: var(--ink); color: var(--paper); font-family: var(--sans); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+.dl-btn + .dl-btn { margin-top: 8px; }
+.dl-btn span { font-weight: 400; opacity: .7; font-size: 0.82rem; }
+.dl-btn:hover { background: var(--live); }
+.dl-btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.dl-btn.ghost:hover { background: var(--ink); color: var(--paper); }
+.dl-fields { margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.dl-fields summary { cursor: pointer; font-weight: 700; }
+.dl-fields dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; margin: 16px 0; }
+.dl-fields dt { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; color: var(--crimson); }
+.dl-fields dd { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+.dl-note { font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 800px) { .downloads { grid-template-columns: 1fr; } .dl-fields dl { grid-template-columns: 1fr; } }
